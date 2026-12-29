@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Bingokaart</title>
+<meta name="description" content="Persoonlijke bingokaart voor muziekbingo met de discobal.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1c131f">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23ffd23d'/%3E%3Cpath d='M9 9l14 14M23 9L9 23' stroke='%231c131f' stroke-width='5'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#1c131f;--ink:#fbf3f7}
+*{box-sizing:border-box;min-width:0}
+body{margin:0 auto;max-width:560px;background:var(--bg);color:var(--ink);font:400 16px/1.45 Lexend,system-ui,sans-serif;padding:10px 16px calc(20px + env(safe-area-inset-bottom,0px))}
+button{font:inherit;color:inherit;min-height:44px;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.side{display:flex;border:2px solid;border-radius:24px;overflow:hidden}
+.side button{border:0;background:none;padding:0 12px;font-weight:600}
+.side [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.link{background:none;border:0;padding:0 4px;text-decoration:underline;text-underline-offset:4px}
+label{display:block;margin:14px 0 4px;font-weight:600}
+.write{display:flex;gap:8px}
+#a{flex:1;height:64px;border:0;border-radius:14px;background:#fff;color:#1c131f;font:600 20px Lexend,system-ui,sans-serif;padding:0 16px}
+#clear{border:2px solid;border-radius:14px;background:none;padding:0 14px;font-weight:600}
+#msg{min-height:52px;margin:0;padding:12px 0 8px}
+#msg.win{font-weight:800;font-size:25px;line-height:1.3;color:#ffd23d}
+#grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+#grid button{aspect-ratio:1;border:0;border-radius:8px;background:var(--c);color:#1c131f;font-weight:600;font-size:13px;line-height:1.15;padding:0;position:relative}
+#grid [aria-pressed=true]{background:#33253a;color:var(--c)}
+#grid [aria-pressed=true]::before,#grid [aria-pressed=true]::after{content:"";position:absolute;left:12%;right:12%;top:calc(50% - 4px);height:8px;border-radius:4px;background:var(--c);transform:rotate(45deg)}
+#grid [aria-pressed=true]::after{transform:rotate(-45deg)}
+#grid [aria-pressed=true] span{opacity:0}
+#grid .line{background:#fff!important}
+#grid .line::before,#grid .line::after{background:#1c131f!important}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="side" role="group" aria-label="Kant van het spelbord"><button id="sa" type="button">Kant A</button><button id="sb" type="button">Kant B</button></div>
+  <button id="new" class="link" type="button">Nieuwe kaart</button>
+</div>
+<label for="a">Jouw antwoord</label>
+<div class="write"><input id="a" type="text" maxlength="80" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"><button id="clear" type="button">Wis</button></div>
+<p id="msg" role="status"></p>
+<div id="grid" role="group" aria-label="Bingokaart van vijf op vijf"></div>
+<script>
+{
+const $=i=>document.getElementById(i);
+const COL=[['Geel','#ffd23d'],['Groen','#4fd07f'],['Paars','#ab8bf5'],['Blauw','#45b4f2'],['Roze','#ff6bae']];
+const LAB={y4:['± 4','jaar'],solo:['Groep','of solo'],dec:['Decen-','nium'],y2:['± 2','jaar'],pre:['Voor','2000?'],title:['Titel'],exact:['Exact','jaar'],name:['Artiest'],y3:['± 3','jaar']};
+const A=['y4','solo','dec','y2','pre'],BK=['title','exact','name','dec','y3'];
+let s={side:'A',B:['name','title','dec','y3','exact'],card:null,x:[],a:''};
+const okB=b=>Array.isArray(b)&&b.length===5&&BK.every(k=>b.includes(k));
+const ints=(v,n)=>Array.isArray(v)&&v.every(i=>Number.isInteger(i)&&i>=0&&i<n);
+try{const o=JSON.parse(localStorage.getItem('discobal-kaart')||'{}');
+ if(o.side==='B')s.side='B';if(okB(o.B))s.B=o.B;
+ if(ints(o.card,5)&&o.card.length===25){s.card=o.card;if(ints(o.x,25))s.x=o.x}
+ if(typeof o.a==='string')s.a=o.a}catch(e){}
+// the QR code on the disco ball page passes the side and its colours, such as #B-name-title-dec-y3-exact
+{const h=location.hash.slice(1).split('-');if(h[0]==='A'||h[0]==='B'){s.side=h[0];if(okB(h.slice(1)))s.B=h.slice(1);history.replaceState(null,'',location.pathname)}}
+const save=()=>{try{localStorage.setItem('discobal-kaart',JSON.stringify(s))}catch(e){}};
+const mix=l=>{l=[...l];const u=new Uint32Array(l.length);crypto.getRandomValues(u);for(let i=l.length-1;i>0;i--){const j=u[i]%(i+1);[l[i],l[j]]=[l[j],l[i]]}return l};
+// every row and every column holds each colour once
+const fresh=()=>{const r=mix([0,1,2,3,4]),c=mix([0,1,2,3,4]),k=mix([0,1,2,3,4]),m=crypto.getRandomValues(new Uint8Array(1))[0]%4+1;
+ s.card=r.flatMap(i=>c.map(j=>k[(i*m+j)%5]));s.x=[]};
+if(!s.card)fresh();
+const N=[0,1,2,3,4],LINES=[...N.map(r=>N.map(c=>r*5+c)),...N.map(c=>N.map(r=>r*5+c)),N.map(i=>i*6),N.map(i=>4+i*4)];
+$('grid').innerHTML=s.card.map((_,i)=>`<button type="button" data-i="${i}"></button>`).join('');
+function show(){
+ const cats=s.side==='A'?A:s.B,won=LINES.filter(l=>l.every(i=>s.x.includes(i))),hit=new Set(won.flat());
+ [...$('grid').children].forEach((b,i)=>{const c=s.card[i],on=s.x.includes(i),l=LAB[cats[c]];
+  b.style.setProperty('--c',COL[c][1]);b.setAttribute('aria-pressed',on);b.classList.toggle('line',hit.has(i));
+  b.setAttribute('aria-label',`${COL[c][0]}, ${l.join(' ').replace('- ','')}, rij ${Math.floor(i/5)+1}, kolom ${i%5+1}`);
+  b.innerHTML='<span>'+l.join('<br>')+'</span>'});
+ $('msg').classList.toggle('win',won.length>0);
+ $('msg').textContent=won.length?'Bingo! Roep het luid.':'Juist? Kruis één vakje aan in de kleur van de bal.';
+ $('sa').setAttribute('aria-pressed',s.side==='A');$('sb').setAttribute('aria-pressed',s.side==='B');
+}
+$('grid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;
+ s.x=s.x.includes(i)?s.x.filter(k=>k!==i):[...s.x,i];try{navigator.vibrate&&navigator.vibrate(LINES.some(l=>l.every(k=>s.x.includes(k)))?[120,80,240]:25)}catch(x){}
+ save();show()});
+$('a').value=s.a;
+$('a').addEventListener('input',()=>{s.a=$('a').value;save()});
+$('a').addEventListener('keydown',e=>{if(e.key==='Enter')$('a').blur()});
+$('clear').addEventListener('click',()=>{s.a=$('a').value='';save();$('a').focus()});
+for(const k of ['A','B'])$('s'+k.toLowerCase()).addEventListener('click',()=>{s.side=k;save();show()});
+let sure=0;const calm=()=>{clearTimeout(sure);sure=0;$('new').textContent='Nieuwe kaart'};
+$('new').addEventListener('click',()=>{if(!sure&&s.x.length){$('new').textContent='Zeker? Tik nog eens';sure=setTimeout(calm,4000);return}
+ calm();fresh();s.a=$('a').value='';save();show()});
+save();show();
+}
+</script>
+</body>
+</html>

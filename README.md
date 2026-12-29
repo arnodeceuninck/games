@@ -1,0 +1,11 @@
+# Spelletjes aan tafel
+
+Local multiplayer spelletjes voor op de gsm, op [game.arnodece.com](https://game.arnodece.com). Statische site zonder buildstap, gehost op GitHub Pages.
+
+- `discobal/`: muziekbingo. `songs.json` bevat de nummers: id, artiest, titel, jaar, groep (1) of solo (0), preview-id van Spotify. Ook `tijdlijn/` gebruikt dit bestand.
+- `discobal/kaart/`: bingokaart voor spelers
+- `tijdlijn/`: nummers op volgorde van jaar leggen
+- `kort-van-stof/`: omschrijven met woorden van één lettergreep. De kaarten staan in `kaarten.js`.
+- `basis.css` en `basis.js`: gedeeld door de spelletjes
+
+Lokaal testen: `python3 -m http.server`

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Spelletjes aan tafel</title>
+<meta name="description" content="Gratis spelletjes om samen te spelen, aan één tafel, met je gsm. Zonder account.">
+<meta name="theme-color" content="#1c131f">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="icoon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="basis.css">
+<style>
+body{display:flex;flex-direction:column}
+.kop{padding:clamp(28px,6vw,60px) max(5vw,16px) clamp(20px,4vw,36px)}
+.kop h1{font-size:clamp(38px,8vw,72px)}
+.kop p{margin-top:12px;max-width:44ch}
+main{display:grid;grid-template-columns:3fr 2fr;gap:0;padding:0}
+section{background:var(--k);color:#1c131f;padding:32px max(5vw,16px);display:flex;flex-direction:column;gap:22px;min-height:420px}
+section>div:first-child{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:center}
+section h2{font-size:clamp(32px,4.200vw,56px)}
+section p{margin-top:8px;max-width:38ch}
+section svg{width:clamp(104px,14vw,190px);height:auto}
+.kies{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:12px;margin-top:auto}
+.kies a{background:#1c131f;color:#fff;border-radius:22px;padding:16px 20px;text-decoration:none;min-height:104px;transition:transform .15s}
+.kies a:hover{transform:translateY(-3px)}
+.kies b{display:block;font-size:24px;font-weight:800;line-height:1.15}
+footer{padding:24px max(5vw,16px) 36px}
+@media(max-width:820px){main{grid-template-columns:1fr}section{min-height:0;padding-block:24px}}
+</style>
+</head>
+<body>
+<div class="kop"><h1>Spelletjes aan tafel</h1><p>Samen spelen in dezelfde kamer, met een gsm. Geen account nodig.</p></div>
+<main>
+<section style="--k:#ab8bf5"><div><div><h2>Muziek</h2><p>Hits uit de MNM1000 van 2026, zonder te zien welk nummer speelt.</p></div><svg viewBox="0 0 140 120" aria-hidden="true"><circle cx="70" cy="62" r="46" fill="#fff"/><g fill="none" stroke="#1c131f" stroke-width="3"><circle cx="70" cy="62" r="46"/><ellipse cx="70" cy="62" rx="20" ry="46"/><path d="M70 16v92M24 62h92M31 38h78M31 86h78"/></g><path d="M70 0v16" stroke="#1c131f" stroke-width="5"/><path d="M36 38h14v24H28zM88 62h20l-6 22H88z" fill="#ff6bae"/><path d="M52 62h18v24H54z" fill="#ffd23d"/></svg></div>
+<div class="kies"><a href="discobal/"><b>Bingo</b>Draai de discobal en vul je kaart. Liefst elk een gsm.</a><a href="tijdlijn/"><b>Tijdlijn</b>Leg de nummers op volgorde van jaar. 2 tot 6 spelers of teams.</a></div></section>
+<section style="--k:#ffd23d"><div><div><h2>Kort van stof</h2><p>Laat je team een woord raden met woorden van maar één lettergreep.</p></div><svg viewBox="0 0 140 120" aria-hidden="true"><path d="M18 8h104a12 12 0 0 1 12 12v56a12 12 0 0 1-12 12H66l-30 28V88H18A12 12 0 0 1 6 76V20A12 12 0 0 1 18 8z" fill="#1c131f"/><rect x="22" y="38" width="28" height="20" rx="10" fill="#ff6bae"/><rect x="56" y="38" width="28" height="20" rx="10" fill="#fff"/><rect x="90" y="38" width="28" height="20" rx="10" fill="#45b4f2"/></svg></div>
+<div class="kies"><a href="kort-van-stof/"><b>Spelen</b>2 teams, één gsm.</a></div></section>
+</main>
+<footer>Gemaakt door <a href="https://arnodece.com">Arno</a></footer>
+</body>
+</html>
