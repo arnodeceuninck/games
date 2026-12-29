@@ -14,10 +14,11 @@ body{display:flex;flex-direction:column}
 .kop{padding:clamp(28px,6vw,60px) max(5vw,16px) clamp(20px,4vw,36px)}
 .kop h1{font-size:clamp(38px,8vw,72px)}
 .kop p{margin-top:12px;max-width:44ch}
-main{display:grid;grid-template-columns:3fr 2fr;gap:0;padding:0}
-section{background:var(--k);color:#1c131f;padding:32px max(5vw,16px);display:flex;flex-direction:column;gap:22px;min-height:420px}
+main{display:grid;grid-template-columns:1fr 1fr;gap:0;padding:0}
+section{background:var(--k);color:#1c131f;padding:32px max(5vw,16px);display:flex;flex-direction:column;gap:22px;min-height:340px}
+section:first-child{grid-column:1/-1}
 section>div:first-child{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:center}
-section h2{font-size:clamp(32px,4.200vw,56px)}
+section h2{font-size:clamp(32px,3.6vw,52px)}
 section p{margin-top:8px;max-width:38ch}
 section svg{width:clamp(104px,14vw,190px);height:auto}
 .kies{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:12px;margin-top:auto}
@@ -25,7 +26,7 @@ section svg{width:clamp(104px,14vw,190px);height:auto}
 .kies a:hover{transform:translateY(-3px)}
 .kies b{display:block;font-size:24px;font-weight:800;line-height:1.15}
 footer{padding:24px max(5vw,16px) 36px}
-@media(max-width:820px){main{grid-template-columns:1fr}section{min-height:0;padding-block:24px}}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}section{min-height:0;padding-block:24px}}
 </style>
 </head>
 <body>
@@ -35,6 +36,8 @@ footer{padding:24px max(5vw,16px) 36px}
 <div class="kies"><a href="discobal/"><b>Bingo</b>Draai de discobal en vul je kaart. Liefst elk een gsm.</a><a href="tijdlijn/"><b>Tijdlijn</b>Leg de nummers op volgorde van jaar. 2 tot 6 spelers of teams.</a></div></section>
 <section style="--k:#ffd23d"><div><div><h2>Kort van stof</h2><p>Laat je team een woord raden met woorden van maar één lettergreep.</p></div><svg viewBox="0 0 140 120" aria-hidden="true"><path d="M18 8h104a12 12 0 0 1 12 12v56a12 12 0 0 1-12 12H66l-30 28V88H18A12 12 0 0 1 6 76V20A12 12 0 0 1 18 8z" fill="#1c131f"/><rect x="22" y="38" width="28" height="20" rx="10" fill="#ff6bae"/><rect x="56" y="38" width="28" height="20" rx="10" fill="#fff"/><rect x="90" y="38" width="28" height="20" rx="10" fill="#45b4f2"/></svg></div>
 <div class="kies"><a href="kort-van-stof/"><b>Spelen</b>2 teams, één gsm.</a></div></section>
+<section style="--k:#4fd07f"><div><div><h2>Zing het</h2><p>Je krijgt een woord. Zing als eerste een liedje waarin het voorkomt.</p></div><svg viewBox="0 0 140 120" aria-hidden="true"><g transform="rotate(40 70 60)"><path d="M60 52h20l-5 62H65z" fill="#1c131f"/><rect x="50" y="42" width="40" height="14" rx="5" fill="#ff6bae"/><circle cx="70" cy="22" r="24" fill="#fff"/><path d="M49 11h42M46 22h48M50 34h40M58 1v43M70-2v46M82 1v43" stroke="#1c131f" stroke-width="3"/></g></svg></div>
+<div class="kies"><a href="zing-het/"><b>Spelen</b>2 tot 6 spelers of teams, één gsm.</a></div></section>
 </main>
 <footer>Gemaakt door <a href="https://arnodece.com">Arno</a></footer>
 </body>
