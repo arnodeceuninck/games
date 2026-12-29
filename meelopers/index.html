@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Meelopers</title>
+<meta name="description" content="Schrijf hetzelfde antwoord als de meerderheid. Voor 4 tot 12 spelers.">
+<meta name="theme-color" content="#1c131f">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="../icoon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="../basis.css">
+<style>:root{--c:#fff}
+.vraag{flex:1;min-height:200px;display:grid;place-content:center;text-align:center;border-radius:26px;background:#fff;color:#1c131f;padding:20px;font-weight:800;font-size:clamp(28px,8.5vw,44px);line-height:1.1}
+.rij{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #8886}.rij span{font-weight:600;overflow-wrap:anywhere}
+.rij button{min-height:46px;border:2px solid #fff;border-radius:24px;background:none;font-weight:600;font-size:15px;padding:0 14px}.rij [data-m][aria-pressed=true]{background:#4fd07f;border-color:#4fd07f;color:#1c131f}.rij [data-z][aria-pressed=true]{background:#ff6bae;border-color:#ff6bae;color:#1c131f}
+.schaap{background:#ff6bae;color:#1c131f;border-radius:10px;padding:1px 8px;font-size:14px;margin-left:8px}</style>
+</head>
+<body>
+<div class="app">
+<header><a href="../">Alle spelletjes</a></header>
+<main></main>
+</div>
+<script src="../basis.js"></script>
+<script src="vragen.js"></script>
+<script src="../discobal/qrcode.js"></script>
+<script src="spel.js"></script>
+</body>
+</html>

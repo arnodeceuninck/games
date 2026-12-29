@@ -14,3 +14,7 @@ const screen_=(html,actions={})=>{const m=$('main');m.innerHTML=html;for(const s
 const step=(id,label,v)=>`<div class="row"><span>${label}</span><div class="step"><button type="button" data-step="${id}" data-d="-1" aria-label="${label}, minder">−</button><output id="${id}">${v}</output><button type="button" data-step="${id}" data-d="1" aria-label="${label}, meer">+</button></div></div>`;
 // pick something not used before on this phone; start over when all are gone
 const fresh=(key,list,name=x=>x)=>{let used=new Set(load(key,[]));let l=list.filter(x=>!used.has(name(x)));if(!l.length){used=new Set();l=list}const x=l[rnd(l.length)];used.add(name(x));store(key,[...used]);return x};
+const qr=(el,url)=>{try{const q=qrcode(0,'M');q.addData(url);q.make();el.innerHTML=q.createSvgTag({cellSize:4,margin:12,scalable:true})}catch(e){el.textContent=url}};
+const nameInputs=(n,names)=>`<div class="names">${[...Array(n)].map((_,k)=>`<input id="s${k}" maxlength="20" autocomplete="off" aria-label="Naam ${k+1}" placeholder="Speler ${k+1}" value="${esc(names[k]||'')}">`).join('')}</div>`;
+const readNames=names=>{document.querySelectorAll('.names input').forEach((e,k)=>names[k]=e.value.slice(0,20));store('namen',names)};
+const loadNames=()=>{const l=load('namen',[]);return Array.isArray(l)?l:[]};
