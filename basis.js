@@ -1,4 +1,4 @@
-// Shared by all games. No server: everything stays on this phone.
+// Shared by all games.
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const rnd=n=>{const u=new Uint32Array(1);crypto.getRandomValues(u);return u[0]%n};
@@ -18,3 +18,17 @@ const qr=(el,url)=>{try{const q=qrcode(0,'M');q.addData(url);q.make();el.innerHT
 const nameInputs=(n,names)=>`<div class="names">${[...Array(n)].map((_,k)=>`<input id="s${k}" maxlength="20" autocomplete="off" aria-label="Naam ${k+1}" placeholder="Speler ${k+1}" value="${esc(names[k]||'')}">`).join('')}</div>`;
 const readNames=names=>{document.querySelectorAll('.names input').forEach((e,k)=>names[k]=e.value.slice(0,20));store('namen',names)};
 const loadNames=()=>{const l=load('namen',[]);return Array.isArray(l)?l:[]};
+// the same text gives the same numbers on every phone, so phones agree without a connection
+const zaai=t=>{let h=2166136261;for(const c of t)h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;return()=>{h=(h+0x6D2B79F5)>>>0;let x=Math.imul(h^h>>>15,1|h);x=x+Math.imul(x^x>>>7,61|x)^x;return((x^x>>>14)>>>0)/4294967296}};
+const schudMet=(r,l)=>{l=[...l];for(let i=l.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[l[i],l[j]]=[l[j],l[i]]}return l};
+// a button that shows its secret only while held
+const kijkKnop=(b,html,klasse,gezien)=>{
+ const uit='<b>Houd vast</b><span>om nog eens te kijken</span>';
+ const on=()=>{b.classList.add('on');if(klasse)b.classList.add(klasse);b.innerHTML=html};
+ const off=()=>{if(!b.classList.contains('on'))return;b.classList.remove('on');if(klasse)b.classList.remove(klasse);b.innerHTML=uit;gezien&&gezien()};
+ b.innerHTML='<b>Houd vast</b><span>om stiekem te kijken</span>';
+ b.addEventListener('pointerdown',e=>{try{b.setPointerCapture(e.pointerId)}catch(x){}on()});for(const t of['pointerup','pointercancel','blur'])b.addEventListener(t,off);
+ b.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();on()}});b.addEventListener('keyup',off);b.addEventListener('contextmenu',e=>e.preventDefault());
+};
+// works without internet after a first visit
+if('serviceWorker'in navigator&&isSecureContext)navigator.serviceWorker.register(new URL('sw.js',document.currentScript.src)).catch(()=>{});

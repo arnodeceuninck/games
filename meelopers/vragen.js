@@ -98,3 +98,4 @@ Wat is het beste kampspel?
 Noem iets dat je in de Ardennen doet
 Welke emoji gebruik je het meest?
 Noem een grappige naam voor een kat`.split('\n');
+const meeVraag=(r,R)=>schudMet(zaai(r),VRAGEN)[R%VRAGEN.length];

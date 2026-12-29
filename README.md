@@ -14,4 +14,7 @@ Local multiplayer spelletjes voor op de gsm, op [games.arnodece.com](https://gam
 - `handjeklap/`: roep en zoek dezelfde actie, elk op een eigen gsm
 - `basis.css` en `basis.js`: gedeeld door de spelletjes
 
-Lokaal testen: `python3 -m http.server`
+- `sync.js`: verbindt gsm's via de kleine server in `server/`. Dat is altijd optioneel: elk spel werkt ook zonder. Waar gsm's hetzelfde moeten zien, volgt dat uit de code in de QR.
+- `sw.js`: bewaart de site op de gsm, zodat ze na een eerste bezoek ook zonder internet opent. Zet nieuwe bestanden in de lijst bovenaan.
+
+Lokaal testen: `python3 -m http.server`, en `ORIGINS=http://localhost:8000 node server/server.js` voor de server.

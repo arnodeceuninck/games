@@ -63,3 +63,7 @@ Welk dier kan honderden jaren oud worden?|De Groenlandse haai
 Hoe noem je een groep flamingo’s in het Engels?|A flamboyance
 Wat doet de Eiffeltoren in een warme zomer?|Hij wordt tot 15 centimeter hoger
 Wat duurt op Venus langer dan een jaar?|Een dag`.split('\n').map(l=>l.split('|'));
+// round R of a room: same question and same truth-teller on every phone
+const aapVraag=(r,R)=>schudMet(zaai(r),VRAGEN)[R%VRAGEN.length];
+const aapRonde=(r,n,R)=>{const rader=R%n,P=[...Array(n).keys()].slice(1).map(x=>(rader+x)%n);return{q:aapVraag(r,R),rader,P,waar:P[Math.floor(zaai(r+R+'w'+n)()*P.length)]}};
+const aapRol=(q,liegt)=>`<span>${esc(q[0])}</span><b>${liegt?'Jij verzint iets':'Jij zegt de waarheid'}</b><span>Echt antwoord: <strong>${esc(q[1])}</strong></span>`;

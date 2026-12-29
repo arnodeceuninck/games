@@ -48,8 +48,12 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor
 #go:disabled{opacity:.45}
 #alt{flex:none;margin:0 auto;background:none;border:0;padding:0 12px;text-decoration:underline;text-underline-offset:4px}
 #alt.off{visibility:hidden}
+#ans{flex:none;margin:0 auto;border:2px solid currentColor;border-radius:24px;background:none;font-weight:600;padding:0 18px}
+#bing{position:fixed;inset:10px 16px auto;z-index:2;border:0;border-radius:22px;padding:16px;background:#fff;color:#1c131f;font-weight:800;font-size:22px}
+#lijst{list-style:none;margin:0;padding:0}#lijst li{display:flex;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px solid #8b7a90}#lijst b{text-align:right;overflow-wrap:anywhere}
 </style>
 <div id="stage"><canvas id="c" role="img" aria-label="Discobal in het midden van een schijf met vijf gekleurde categorieën"></canvas></div>
+<button id="ans" type="button" hidden></button>
 <button id="alt" type="button" class="off">Ander nummer</button>
 <button id="go" type="button">Draai</button>
 
@@ -66,12 +70,15 @@ dialog input{width:26px;height:26px;accent-color:#ff5fa8}
 #qr svg{display:block;width:100%;height:auto}
 #klink{display:block;text-align:center;color:inherit;padding:10px 0;text-underline-offset:4px}
 #wipe,#share{width:100%;border:1px solid #8b7a90;border-radius:24px;background:none}
-#close,#kclose{width:100%;margin-top:16px;border:0;border-radius:24px;background:#fbf3f7;color:#1c131f;font-weight:600;min-height:48px}
+#close,#kclose,#aclose{width:100%;margin-top:16px;border:0;border-radius:24px;background:#fbf3f7;color:#1c131f;font-weight:600;min-height:48px}
 </style>
+<button id="bing" type="button" hidden></button>
+<dialog id="al" aria-labelledby="alh"><h2 id="alh">Antwoorden</h2><ul id="lijst"></ul><button id="aclose" type="button">Klaar</button></dialog>
 <dialog id="k" aria-labelledby="kh">
   <h2 id="kh">Bingokaart voor spelers</h2>
   <p>Elke speler scant deze code en krijgt een eigen kaart, met een vak voor het antwoord.</p>
   <div id="qr"></div>
+  <p id="kwie" role="status"></p>
   <a id="klink" target="_blank" rel="noopener">Open een kaart op deze gsm</a>
   <button id="share" type="button">Deel de link</button>
   <button id="kclose" type="button">Klaar</button>
@@ -89,6 +96,8 @@ dialog input{width:26px;height:26px;accent-color:#ff5fa8}
   <button id="close" type="button">Klaar</button>
 </dialog>
 
+<script src="../basis.js"></script>
+<script src="../sync.js"></script>
 <script src="qrcode.js"></script>
 <script>
 {
@@ -119,6 +128,17 @@ try{const p=JSON.parse(localStorage.getItem('discobal-gespeeld')||'[]');if(Array
 const keep=()=>{try{localStorage.setItem('discobal-gespeeld',JSON.stringify([...played]))}catch(e){}};
 
 // songs.json rows: [id, artist, title, year, 1 if group or collaboration, preview id]
+// linked cards: they follow the ball, lock when the time is up and send their answer here
+const Km=kamer('discobal',{gast:()=>kaarten(),net:()=>kaarten()});let eind=0,uitleg=null;
+const pub=()=>{Km.set({f:state,w:win,side,B,b:Km.K.R,eind:state==='timer'?eind:0,ant:state==='answer'?uitleg:null});kaarten()};
+const gegeven=()=>Km.lijst().filter(g=>g.d.b===Km.K.R&&typeof g.d.a==='string'&&g.d.a.trim());
+let gezienBingo=new Set();
+function kaarten(){
+ const n=Km.lijst().length,l=gegeven(),toon=(state==='done'||state==='answer')&&n>0;$('ans').hidden=!toon;$('ans').textContent=`Antwoorden (${l.length} van ${n})`;
+ $('kwie').textContent=Km.up?(n?'Verbonden: '+Km.lijst().map(g=>g.d.naam||'Speler').join(', '):'Nog geen kaarten verbonden.'):'Geen server. De kaarten werken ook zo, maar volgen de bal dan niet.';
+ $('lijst').replaceChildren(...l.map(g=>{const li=document.createElement('li'),a=document.createElement('span'),b=document.createElement('b');a.textContent=g.d.naam||'Speler';b.textContent=g.d.a;li.append(a,b);return li}));
+ for(const i in Km.gasten){const g=Km.gasten[i];if(g.d&&g.d.bingo&&g.on){if(!gezienBingo.has(i)){gezienBingo.add(i);$('bing').textContent=(g.d.naam||'Iemand')+' heeft bingo!';$('bing').hidden=false;buzz([100,60,100,60,300])}}else gezienBingo.delete(i)}
+}
 const player=new Audio();player.preload='auto';
 const music=()=>src==='list'&&songs.length>0;
 const todo=()=>songs.filter(x=>!played.has(x[0]));
@@ -192,12 +212,12 @@ function draw(){
 const ro=new ResizeObserver(()=>{const b=cv.getBoundingClientRect(),q=Math.min(devicePixelRatio||1,2.5);W=b.width;H=b.height;cv.width=W*q;cv.height=H*q;g.setTransform(q,0,0,q,0,0);draw()});
 ro.observe($('stage'));document.fonts&&document.fonts.ready.then(draw);
 
-function idle(){cancelAnimationFrame(raf);player.pause();alt();state='idle';win=-1;lamp=null;paint(BG,INK);say('Bingo discobal','Geef de bal een zwiep met je vinger.');btn('Draai');draw()}
+function idle(){cancelAnimationFrame(raf);player.pause();alt();state='idle';win=-1;lamp=null;paint(BG,INK);say('Bingo discobal','Geef de bal een zwiep met je vinger.');btn('Draai');draw();pub()}
 
 function spin(dir=1,power=.5){
  if(state==='spin'||state==='timer'||state==='load')return;
  cancelAnimationFrame(raf);awake();player.pause();alt();if(!songs.length&&src==='list')load();
- state='spin';win=-1;lamp=null;paint(BG,INK);say('De bal draait','Waar stopt het licht?');btn('Draait',true);
+ state='spin';Km.K.R++;Km.bewaar();win=-1;lamp=null;pub();paint(BG,INK);say('De bal draait','Waar stopt het licht?');btn('Draait',true);
  // every category is equally likely; stay off the lines between them
  const u=new Uint32Array(2);crypto.getRandomValues(u);
  const pick=u[0]%5,end=(pick+.1+.8*u[1]/2**32)*TAU/5;
@@ -210,7 +230,7 @@ function spin(dir=1,power=.5){
  raf=requestAnimationFrame(f);
 }
 function land(i){state='result';ang%=TAU;win=i;lamp=COL[i][1];paint(COL[i][1],DARK);const c=CAT[cats()[i]];
- say(c[0],COL[i][0]+'. '+c[2]);ready();if(music())pick();buzz(60);beep(660,.25);draw()}
+ say(c[0],COL[i][0]+'. '+c[2]);ready();if(music())pick();buzz(60);beep(660,.25);draw();pub()}
 
 const ready=()=>btn(music()?'Speel het nummer':'Muziek speelt: start '+secs+' seconden');
 let tries=0,wait=0;
@@ -231,7 +251,7 @@ function fail(){
 player.addEventListener('error',fail);
 player.addEventListener('playing',()=>{hide();if(state!=='load')return;clearTimeout(wait);played.add(song[0]);keep();count();timer();alt('Ander nummer')});
 function skip(){
- if(state==='timer'){cancelAnimationFrame(raf);player.pause();pick();state='load';lamp=COL[win][1];paint(lamp,DARK);say(CAT[cats()[win]][0],'Een ander nummer komt eraan.');alt();btn('Nummer laadt',true);tries=0;draw();go()}
+ if(state==='timer'){cancelAnimationFrame(raf);player.pause();pick();state='load';lamp=COL[win][1];paint(lamp,DARK);pub();say(CAT[cats()[win]][0],'Een ander nummer komt eraan.');alt();btn('Nummer laadt',true);tries=0;draw();go()}
  else if(state==='done'||state==='answer'){player.currentTime=0;player.play().catch(()=>{})}
 }
 $('alt').addEventListener('click',skip);
@@ -240,10 +260,10 @@ function answer(){
  const h={solo:grp?'Groep':'Solo',pre:y<2000?'Ja, voor 2000':'Nee, niet voor 2000',dec:'Jaren '+(d<2000?String(d).slice(2):d),title:t,name:a}[k]||String(y);
  lamp=COL[win][1];paint(lamp,DARK);
  say(h,(n?`Goed van ${y-n} tot en met ${y+n}. `:'')+`${t}, ${a} (${y})`);
- btn('Volgende beurt: draai');alt('Nog eens horen');draw();
+ btn('Volgende beurt: draai');alt('Nog eens horen');draw();uitleg={h,p:`${t}, ${a} (${y})`};pub();
 }
 function timer(){
- state='timer';t0=Date.now();steps=[];awake();
+ state='timer';t0=Date.now();steps=[];awake();eind=Km.nu()+secs*1000;pub();
  // colour changes slow down; never faster than about 2.5 a second
  for(let t=0,i=win;t<secs;){steps.push([t,i%5]);t+=.4+1.9*Math.pow(t/secs,1.4);i++}
  shown='';btn('Stop timer');$('say').setAttribute('aria-live','off');say(String(secs),CAT[cats()[win]][0]);beep(880,.12);
@@ -257,7 +277,7 @@ function timer(){
 }
 function done(){
  cancelAnimationFrame(raf);state='done';lamp=RED;paint(RED,'#ffffff');$('say').setAttribute('aria-live','assertive');
- say('Tijd is om',music()?'Stiften neer.':'Stiften neer en draai de kaart om.');btn(music()?'Toon het antwoord':'Volgende beurt: draai');alt(music()?'Nog eens horen':'');draw();
+ say('Tijd is om',music()?'Stiften neer.':'Stiften neer en draai de kaart om.');btn(music()?'Toon het antwoord':'Volgende beurt: draai');alt(music()?'Nog eens horen':'');draw();pub();
  buzz([250,120,250,120,500]);beep(180,.9,.25,'sawtooth');
 }
 function next(){if(state==='done'&&music()&&song)answer();else if(state==='idle'||state==='done'||state==='answer')spin(1,.4+Math.random()*.6);else if(state==='result')start();else if(state==='timer')done()}
@@ -291,11 +311,12 @@ $('secs').addEventListener('change',e=>{secs=+e.target.value;save();player.loop=
 $('snd').addEventListener('change',e=>{sound=e.target.checked;save();beep(660,.2)});
 $('open').addEventListener('click',()=>{if(!busy()){count();sure=false;$('wipe').textContent=WIPE;$('d').showModal()}});
 // the link carries the side and the colours of side B, so every card matches this ball
-$('cards').addEventListener('click',()=>{const u=new URL('kaart/#'+(side==='B'?'B-'+B.join('-'):'A'),location.href).href;
+$('cards').addEventListener('click',()=>{Km.open();kaarten();const u=new URL('kaart/#'+(side==='B'?'B-'+B.join('-'):'A')+'-'+Km.r,location.href).href;
  $('klink').href=u;$('share').textContent='Deel de link';
  try{const q=qrcode(0,'M');q.addData(u);q.make();$('qr').innerHTML=q.createSvgTag({cellSize:4,margin:12,scalable:true})}catch(e){$('qr').textContent=''}
  $('k').showModal()});
 $('share').addEventListener('click',async()=>{const u=$('klink').href;try{if(navigator.share)await navigator.share({title:'Bingokaart',url:u});else{await navigator.clipboard.writeText(u);$('share').textContent='Link gekopieerd'}}catch(e){if(e.name!=='AbortError')$('share').textContent='Delen lukt niet, scan de code'}});
+$('ans').addEventListener('click',()=>$('al').showModal());$('aclose').addEventListener('click',()=>$('al').close());$('bing').addEventListener('click',()=>$('bing').hidden=true);
 $('kclose').addEventListener('click',()=>$('k').close());
 $('close').addEventListener('click',()=>$('d').close());
 setSide(side);idle();
