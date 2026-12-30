@@ -24,11 +24,11 @@ Starten of bijwerken: `docker compose up -d --build` in `/root/games` op de Dock
 - `sync.js`: verbindt gsm's via de backend. Dat is altijd optioneel: elk spel werkt ook zonder. Waar gsm's hetzelfde moeten zien, volgt dat uit de code in de QR.
 - `sw.js`: bewaart de site op de gsm, zodat ze na een eerste bezoek ook zonder internet opent. Zet nieuwe bestanden in de lijst bovenaan.
 
-## Security and privacy
+## Veiligheid en privacy
 
-- A room has a random code (24^8) and a separate host key. Only the host phone, which holds the key, can change the score. The server refuses everyone else.
-- The first phone that chooses a name keeps it. Another phone can't press or answer for that player, until the host releases the name or the phone is gone for 2 minutes.
-- Room codes last at most 24 hours. "Nieuwe code maken" shuts out everyone who had the old one.
-- Received text can't become markup, and the page only runs scripts from its own files (Content-Security-Policy). So put scripts in a file, never inline.
-- One address can only open a limited number of rooms and connections. Nothing is written to disk.
-- Visits are counted without cookies by `visits.py` of the monitoring project: the page and which game was started, never codes, names or answers. Open `/#ignore-me` once to leave your own visits out.
+- Een kamer heeft een willekeurige code (24^8) en een aparte sleutel. Alleen de gsm die het spel leidt heeft die sleutel, en alleen die kan de score aanpassen. De server weigert alle andere.
+- De eerste gsm die een naam kiest, houdt die. Een andere gsm kan niet drukken of antwoorden voor die speler, tot de spelleider de naam losmaakt of die gsm 2 minuten weg is.
+- Een code werkt hoogstens 24 uur. "Nieuwe code maken" sluit iedereen met de oude code uit.
+- Ontvangen tekst kan nooit code worden, en de pagina's voeren alleen scripts uit eigen bestanden uit (Content-Security-Policy). Zet scripts dus altijd in een bestand.
+- Per adres is het aantal kamers en verbindingen beperkt. Er komt niets op schijf.
+- Bezoeken worden zonder cookies geteld door `visits.py` van het monitoringproject: de pagina en welk spel gestart is, nooit codes, namen of antwoorden. Open eenmalig `/#ignore-me` om je eigen bezoeken niet mee te tellen.
