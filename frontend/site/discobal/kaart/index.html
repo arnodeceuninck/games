@@ -39,6 +39,7 @@ label{display:block;margin:14px 0 4px;font-weight:600}
 #grid [aria-pressed=true] span{opacity:0}
 #grid .line{background:#fff!important}
 #grid .line::before,#grid .line::after{background:#1c131f!important}
+body.poort>:not(#poort):not(script){display:none!important}#poort{display:grid;gap:14px;padding:24px 0}#poort h1{margin:0;font-size:34px;line-height:1.1;font-weight:800}#poort p{margin:0}#pn{height:64px;border:0;border-radius:16px;background:#fff;color:#1c131f;font:600 22px Lexend,system-ui,sans-serif;padding:0 18px;width:100%}#pk{min-height:60px;border:0;border-radius:30px;background:#ffd23d;color:#1c131f;font-weight:800;font-size:20px}#pk:disabled{opacity:.45}
 body.in #antw,body.in .side,body.in #live,body.in #net2,body.in label,body.in #msg:not(.win){display:none!important}
 body.in{padding:10px 12px}body.in .top{position:absolute;right:12px;top:10px;font-size:15px}body.in #wie{margin:0 112px 8px 0}body.in #naam{height:44px}body.in #a{height:52px}body.in .write{margin-bottom:10px}body.in #a::placeholder{color:#6b5a70}body.in #grid{max-width:min(100%,calc(100vh - 134px));min-width:250px;margin:0 auto}body.in #msg.win{min-height:0;padding:0 0 8px}
 body.om #wie,body.om label,body.om .write,body.om #msg:not(.win){display:none}body.om #antw{margin-bottom:12px}body.in.om #wie,body.in.om .write{display:flex}
@@ -47,6 +48,7 @@ body.om #wie,body.om label,body.om .write,body.om #msg:not(.win){display:none}bo
 <link rel="stylesheet" href="../mini.css">
 </head>
 <body>
+<form id="poort" hidden><h1>Hoe heet je?</h1><p>Zo weten de anderen wiens kaart dit is.</p><input id="pn" maxlength="20" autocomplete="given-name" autocapitalize="words" spellcheck="false" enterkeyhint="go" aria-label="Jouw naam"><button id="pk">Naar mijn kaart</button></form>
 <div class="top">
   <div class="side" role="group" aria-label="Kant van het spelbord"><button id="sa" type="button">Kant A</button><button id="sb" type="button">Kant B</button></div>
   <button id="new" class="link" type="button">Nieuwe kaart</button>
@@ -62,6 +64,7 @@ body.om #wie,body.om label,body.om .write,body.om #msg:not(.win){display:none}bo
 <script src="../../basis.js"></script>
 <script src="../../sync.js"></script>
 <script src="../mini.js"></script>
+<script src="../../volg.js"></script>
 <script src="spel.js"></script>
 </body>
 </html>

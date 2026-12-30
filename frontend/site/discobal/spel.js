@@ -61,7 +61,7 @@ let lock;const awake=async()=>{gespeeld();try{lock=lock&&!lock.released?lock:awa
 
 const paint=(bg,ink)=>{document.body.style.setProperty('--bg',bg);document.body.style.setProperty('--ink',ink)};
 const alt=x=>{$('alt').textContent=x||'Ander nummer';$('alt').classList.toggle('off',!x)};
-const say=(h,p)=>{$('t').textContent=h;$('t').classList.toggle('long',h.length>17);$('p').textContent=p};
+const say=(h,p)=>{cijfers($('t'),h);$('t').classList.toggle('long',h.length>17);$('p').textContent=p};
 const uitlegje=()=>document.body.classList.contains('metkaart')?'De bal draait op het grote scherm.':'Geef de bal een zwiep met je vinger.';
 const btn=(x,dis=false)=>{$('go').textContent=x;$('go').disabled=dis};
 
@@ -127,7 +127,7 @@ function timer(){
  shown='';btn('Stop timer');$('say').setAttribute('aria-live','off');say(String(secs),CAT[cats()[win]][0]);beep(880,.12);
  cancelAnimationFrame(raf);let cur=-1;
  const f=()=>{if(state!=='timer')return;const e=(Date.now()-t0)/1000;if(e>=secs)return done();
-  const left=String(Math.ceil(secs-e));if(left!==shown){shown=left;$('t').textContent=left}
+  const left=String(Math.ceil(secs-e));if(left!==shown){shown=left;cijfers($('t'),left)}
   let s=0;while(s+1<steps.length&&steps[s+1][0]<=e)s++;
   if(s!==cur){cur=s;lamp=COL[steps[s][1]][1];paint(lamp,DARK);if(s)beep(520,.05,.07);draw()}
   raf=requestAnimationFrame(f)};
@@ -182,7 +182,7 @@ $('close').addEventListener('click',()=>$('d').close());
 // with a big screen the ball turns there, so this phone shows its owner's card. Same card page as the others, in a frame
 let kaartAdres='';
 function eigenKaart(){
- const aan=schermen().length>0&&load('bingo-kaart',true)!==false,f=$('mijn');document.body.classList.toggle('metkaart',aan);f.hidden=!aan;$('kaartl').hidden=!schermen().length;$('kaarto').checked=load('bingo-kaart',true)!==false;if(state==='idle')$('p').textContent=uitlegje();
+ const aan=schermen().length>0&&load('bingo-kaart',true)!==false&&load('leidtmee',true)!==false,f=$('mijn');document.body.classList.toggle('metkaart',aan);f.hidden=!aan;$('kaartl').hidden=!schermen().length;$('kaarto').checked=load('bingo-kaart',true)!==false;if(state==='idle')$('p').textContent=uitlegje();
  if(aan){Km.open();const u=kaartLink();if(!kaartAdres){kaartAdres=u;f.src=u}}
 }
 $('kaarto').addEventListener('change',e=>{store('bingo-kaart',e.target.checked);eigenKaart()});

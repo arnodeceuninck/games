@@ -1,7 +1,7 @@
 {
 // songs.json rows: [id, artist, title, year, group, preview id]; shared with the bingo mode, so songs do not repeat
 let n=load('tijdlijn-n',2),names=load('namen',[]),goal=10,G=null,S0=null,song,pick,claim=null,placed=null,wait;
-if(![2,3,4,5,6].includes(n))n=2;if(!Array.isArray(names))names=[];
+if(![2,3,4,5,6].includes(n))n=2;if(!Array.isArray(names))names=[];[n,names]=metPloeg('tijdlijn',n,names,2,6);
 const PK='discobal-gespeeld';let played=new Set();try{const p=JSON.parse(localStorage.getItem(PK)||'[]');if(Array.isArray(p))played=new Set(p)}catch(e){}
 const draw=(ok=()=>true)=>{const on=G?new Set(G.lines.flat()):new Set();let l=songs.filter(s=>!played.has(s[0])&&!on.has(s[0])&&ok(s));if(!l.length){played.clear();l=songs.filter(s=>!on.has(s[0])&&ok(s))}const s=l[rnd(l.length)];played.add(s[0]);try{localStorage.setItem(PK,JSON.stringify([...played]))}catch(e){}return s};
 const lijst=()=>[...Array(n)].map((_,k)=>(names[k]||'').trim()||'Speler '+(k+1)),nm=k=>esc(lijst()[k]);

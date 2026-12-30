@@ -3,7 +3,8 @@
 import http from 'node:http';
 import { timingSafeEqual, createHash } from 'node:crypto';
 
-const LIM = { rooms: 500, guests: 40, state: 8192, msg: 1024, idle: 12 * 3600e3, perIp: 80, roomsPerIp: 20, streams: 1500, behind: 262144, burst: 120, rate: 20, ips: 20000 };
+// per address, and at a party everybody shares one: room for about 40 phones with a few links each
+const LIM = { rooms: 500, guests: 40, state: 8192, msg: 1024, idle: 12 * 3600e3, perIp: 300, roomsPerIp: 20, streams: 1500, behind: 262144, burst: 600, rate: 80, ips: 20000 };
 const sha = s => createHash('sha256').update(String(s)).digest();
 const ROOM = /^[A-Z]{8}$/, ID = /^[A-Z]{12}$/, KEY = /^[A-Z]{24}$/;
 

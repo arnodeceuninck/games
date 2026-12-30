@@ -25,6 +25,9 @@ Starten of bijwerken: `docker compose up -d --build` in `/root/games` op de Dock
 - `scherm.js`: stuurt wat er op het grote scherm mag staan. Elk spel kiest dat zelf met `tv:` in `kamer(...)`; zet er nooit iets geheims in. `Speler` werkt als `Audio`, maar speelt op het grote scherm zolang dat er is.
 - Het grote scherm haalt een nummer in zijn geheel op en speelt het via Web Audio, net als de effecten, want de ingebouwde speler van een Chromecast start traag of niet. Bij Bingo gebeurt dat al zodra de bal stilstaat.
 - Speelt het grote scherm na 6 seconden (13 als het nog laadt) geen muziek, dan neemt de gsm het over. Op `scherm/` kan je de muziek testen en zelf kiezen waar ze speelt.
+- `mee/`: spelers scannen één code op het grote scherm en geven hun naam in. De lijst staat op het scherm, en `volg.js` brengt elke gsm mee van spel naar spel, op de juiste plaats (`metPloeg` in `scherm.js` vult de namen in). Dat loopt via een eigen kamer (`lobby`), zodat gsm's nooit krijgen wat enkel voor het scherm is.
+- Aftellende getallen lopen via `cijfers()` in `basis.js`: elk cijfer is even breed, zodat niets verspringt.
+- Een gsm verstuurt zijn berichten een voor een, en opnieuw als de server het druk heeft. De limieten per adres in `backend/server.js` zijn op een vol huis berekend, want thuis deelt iedereen één adres.
 - Cast je vanaf een laptop, dan toont de tv een code en wordt de gsm die ze scant de afstandsbediening. De startpagina, elk spel en `scherm/` tonen of je verbonden bent, en waarmee. "Loskoppelen" stopt ook de Chromecast. Is het scherm langer dan een halfuur weg, dan vervalt de sessie vanzelf.
 - Bij Bingo toont de afstandsbediening de eigen kaart (`discobal/kaart/` in een frame), want de bal draait dan op het grote scherm.
 - `geluid.js`: geluidseffecten, zonder bestanden. `fx('goed')` speelt ze op de juiste plek. `confetti.js` is canvas-confetti (ISC-licentie).

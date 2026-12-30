@@ -21,15 +21,16 @@ function board(){
  screen_(`<p>Beurt ${(turn>>1)+1} van ${rounds}</p><h1>Team ${t[0].toLowerCase()} is aan de beurt</h1><p>Geef de gsm aan wie uitlegt. Iemand van team ${T[1-turn%2][0].toLowerCase()} gaat erbij zitten om fouten te horen.</p>${bars()}
  <button class="big push" id="go" style="background:${t[1]}">Start de tijd</button><button class="link" id="stop">Stop dit spel</button>`,{'#go':play,'#stop':setup});
 }
-function play(){awake();log=[];end=Date.now()+secs*1000;flood(T[turn%2][1]);fx('start');next();tick=setInterval(()=>{const l=Math.ceil((end-Date.now())/1000);if(l<=0){clearInterval(tick);if(door)log.push([card,1]);buzz([250,100,400]);fx('om');check()}else if($('#t')){if(l<=5&&$('#t').textContent!==String(l)){buzz(20);fx('tik')}$('#t').textContent=l}},100)}
+function play(){awake();log=[];end=Date.now()+secs*1000;flood(T[turn%2][1]);fx('start');next();tick=setInterval(()=>{const l=Math.ceil((end-Date.now())/1000);if(l<=0){clearInterval(tick);if(door)log.push([card,1]);buzz([250,100,400]);fx('om');check()}else if($('#t')){if(l<=5&&$('#t').textContent!==String(l)){buzz(20);fx('tik')}cijfers($('#t'),l)}},100)}
 const add=p=>{log.push([card,p]);buzz(p<0?[120,60,120]:25);fx(p<0?'fout':'goed');next()};
 function next(){card=fresh('kort-kaarten',KAARTEN,x=>x[0]);door=false;show()}
 function show(){
  const sum=log.reduce((a,x)=>a+Math.max(0,x[1]),0),o=T[1-turn%2][0].toLowerCase();tv('speel',{som:sum,mis:log.filter(x=>x[1]<0).length,eind:TV?Math.round((TV.nu()+end-Date.now())/100)*100:0});
- screen_(`<div class="row"><span class="time" id="t">${Math.max(0,Math.ceil((end-Date.now())/1000))}</span><span>${sum} ${sum===1?'punt':'punten'}</span></div>
+ screen_(`<div class="row"><span class="time" id="t"></span><span>${sum} ${sum===1?'punt':'punten'}</span></div>
  <div class="kaartje"><div class="${door?'af':''}"><span>${door?'Geraden':'1 punt'}</span><b>${esc(card[0])}</b></div><div><span>3 punten</span><b>${esc(card[1])}</b></div></div>
  <div class="two">${door?'<button class="big" id="een">Stop, pak 1 punt</button><button class="big" id="drie">Geraden, 3 punten</button>':'<button class="big" id="een">Geraden, pak 1 punt</button><button class="big" id="verder">Geraden, door voor 3</button>'}</div>
  <button class="alt fout" id="fout">Fout of pas: 1 punt voor ${o}</button>`,{'#een':()=>add(1),'#verder':()=>{door=true;buzz(25);show()},'#drie':()=>add(3),'#fout':()=>add(-1)});
+ cijfers($('#t'),Math.max(0,Math.ceil((end-Date.now())/1000)));
 }
 function check(){
  const o=T[1-turn%2][0].toLowerCase(),opt=[[3,'3 punten'],[1,'1 punt'],[0,'Geen punten'],[-1,'1 punt voor '+o]];

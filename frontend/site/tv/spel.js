@@ -1,6 +1,6 @@
 {
 // The big screen only shows. It gets nothing that a player may not see yet, and takes no decisions.
-const GEEN=new URL('../',location.href),UUR=36e5;let r='',J=null,S=null,cur='',geluid=false,laatsteX=0,scene='',oudAan=[],klok=0,raf=0;
+const GEEN=new URL('../',location.href),UUR=36e5;let oudWie=null,r='',J=null,S=null,cur='',geluid=false,laatsteX=0,scene='',oudAan=[],klok=0,raf=0;
 const NAAM={'':'Spelletjes aan tafel',tijdlijn:'Tijdlijn',zing:'Zing het','kort-van-stof':'Kort van stof',codewoord:'Codewoord',aap:'Broodje aap',meelopers:'Meelopers',handjeklap:'Handjeklap',discobal:'Bingo'};
 const ZIN={tijdlijn:'Luister naar het nummer en leg het op de juiste plek in je tijdlijn.',zing:'Zing als eerste een liedje met het woord erin.','kort-van-stof':'Laat je team woorden raden. Je mag alleen woorden van één lettergreep gebruiken.',codewoord:'Vind alle woorden van je team met hints van één woord.',aap:'Eén speler zegt de waarheid. De rest verzint iets.',meelopers:'Schrijf hetzelfde antwoord als de meerderheid.',handjeklap:'Roep je actie en speel als eerste je stapel weg.'};
 const T2=[['Roze','#ff6bae'],['Blauw','#45b4f2']],arr=x=>Array.isArray(x)?x:[],nm=k=>esc(arr(S.names)[k]||'Speler '+(+k+1)),kleur=k=>(KLEUR[k%6]||KLEUR[0])[1];
@@ -25,8 +25,10 @@ function toon(naam,html,vloed){
 // a full scene (many players, a long question) shrinks until it fits
 const pas=(m=$('#bal').hidden?$('main'):$('#balt'))=>{let z=1;const zet=()=>{m.style.zoom=z;m.style.setProperty('--z',z)};zet();for(let i=0;i<8&&(m.scrollHeight>m.clientHeight+2||m.scrollWidth>m.clientWidth+2)&&z>.35;i++){z*=Math.max(.6,Math.min(.95,m.clientHeight/m.scrollHeight+.01));zet()}};
 addEventListener('resize',()=>pas());document.fonts&&document.fonts.ready.then(()=>pas());
-const spelers=()=>{const a=arr(S.aan);return `<ul class="spelers">${arr(S.names).map((_,k)=>`<li class="${a.includes(k)?'aan':''}" style="--k:${kleur(k)}">${nm(k)}</li>`).join('')}</ul>`};
-const lobby=(lijst='')=>{const j=veilig(S.j);toon(S.spel+'lobby',`<div class="lobby"><div><h1>${NAAM[S.spel]}</h1><p>${ZIN[S.spel]||''}</p>${lijst}</div>${j?'<div class="scan"><div class="qr" id="q"></div>Scan en doe mee</div>':''}</div>`);qrs('#q',j)};
+const spelers=()=>{const a=arr(S.aan),er=arr(S.wie).filter(x=>x&&x[1]).map(x=>x[0]);return `<ul class="spelers">${arr(S.names).map((x,k)=>`<li class="${a.includes(k)||er.includes(x)?'aan':''}" style="--k:${kleur(k)}">${nm(k)}</li>`).join('')}</ul>`};
+// who is connected, also before a game is chosen: [name, 1 if online]
+const wie=()=>`<ul class="spelers">${arr(S.wie).filter(Array.isArray).map(([n,on],k)=>`<li class="${on?'aan':''}" style="--k:${kleur(k)}">${esc(n)}</li>`).join('')}</ul>`;
+const lobby=(lijst='')=>{const j=veilig(S.lob)||veilig(S.j);if(!lijst.includes('spelers')&&arr(S.wie).length)lijst+=wie();toon(S.spel+'lobby',`<div class="lobby"><div><h1>${NAAM[S.spel]}</h1><p>${ZIN[S.spel]||''}</p>${lijst}</div>${j?'<div class="scan"><div class="qr" id="q"></div>Scan en doe mee</div>':''}</div>`);qrs('#q',j)};
 const punten=(l,vol)=>`<ul class="punt">${(vol||[...l.keys()]).map(k=>`<li style="--k:${kleur(k)}"><span>${nm(k)}</span><b>${+l[k]||0}</b></li>`).join('')}</ul>`,opPunt=l=>[...l.keys()].sort((a,b)=>l[b]-l[a]);
 const golf='<span class="golf" aria-hidden="true"><i></i><i></i><i></i><i></i></span>';
 const SPEL={
@@ -46,7 +48,7 @@ const SPEL={
  'kort-van-stof'(){
   if(S.f==='lobby')return lobby();const sc=arr(S.score),t=T2[S.turn%2],o=T2[1-S.turn%2],duo=`<div class="duo2">${T2.map((x,k)=>`<div style="--k:${x[1]}">Team ${x[0].toLowerCase()}<b>${+sc[k]||0}</b></div>`).join('')}</div>`;
   if(S.f==='einde')return toon('k-einde',`<h1>${S.w<0?'Gelijkspel!':'Team '+(T2[S.w]||T2[0])[0].toLowerCase()+' wint!'}</h1>${duo}`);
-  if(S.f==='speel'){toon('k-speel'+S.turn,`<div class="klok" id="kl"></div><h2 style="text-align:center">Team ${t[0].toLowerCase()} raadt: ${+S.som||0} ${S.som===1?'punt':'punten'}${S.mis?`, ${+S.mis} voor ${o[0].toLowerCase()}`:''}</h2>`,t[1]);const e=S.eind,f=()=>{const x=Math.max(0,Math.ceil((e-J.nu())/1000)),k=$('#kl');if(k){k.textContent=x;k.classList.toggle('bijna',x<=5&&x>0)}};clearInterval(klok);f();klok=setInterval(f,200);return}
+  if(S.f==='speel'){toon('k-speel'+S.turn,`<div class="klok" id="kl"></div><h2 style="text-align:center">Team ${t[0].toLowerCase()} raadt: ${+S.som||0} ${S.som===1?'punt':'punten'}${S.mis?`, ${+S.mis} voor ${o[0].toLowerCase()}`:''}</h2>`,t[1]);const e=S.eind,f=()=>{const x=Math.max(0,Math.ceil((e-J.nu())/1000)),k=$('#kl');if(k){cijfers(k,x);k.classList.toggle('bijna',x<=5&&x>0)}};clearInterval(klok);f();klok=setInterval(f,200);return}
   if(S.f==='om')return toon('k-om',`<h1>Tijd is om!</h1><p>Team ${t[0].toLowerCase()} haalt ${+S.som||0} ${S.som===1?'punt':'punten'}.</p>${duo}`);
   toon('k-beurt'+S.turn,`<p>Beurt ${(S.turn>>1)+1} van ${+S.rounds}</p><h1>Team ${t[0].toLowerCase()} is aan de beurt</h1><p>Wie uitlegt, neemt de gsm. Iemand van team ${o[0].toLowerCase()} kijkt mee.</p>${duo}`)},
  codewoord(){
@@ -66,14 +68,14 @@ const SPEL={
  handjeklap(){
   if(S.f==='lobby')return lobby(`<ul class="spelers">${arr(S.spelers).map((x,k)=>`<li class="aan" style="--k:${kleur(k)}">${esc(x)}</li>`).join('')}</ul>`);
   const u=arr(S.uit),n=arr(S.spelers).length,klaar=u.length>=n;toon('h'+S.b,`<div class="klok" id="kl" style="font-size:${u.length?13:22}rem"></div>${u.length?`<ul class="punt metqr">${u.map((x,i)=>`<li style="--k:${i?'#fbf3f7':'#ffd23d'}"><span>${i+1}. ${esc(x.naam)}</span><b>${(+x.s||0).toFixed(1).replace('.',',')}</b></li>`).join('')}</ul>`:'<h2 style="text-align:center">Zoek iemand met dezelfde actie!</h2>'}`);
-  const st=S.start,f=()=>{const e=$('#kl');if(!e)return;const x=(J.nu()-st)/1000;e.textContent=x<0?Math.ceil(-x):klaar?'Klaar!':Math.floor(x)};clearInterval(klok);f();klok=setInterval(f,100)},
+  const st=S.start,f=()=>{const e=$('#kl');if(!e)return;const x=(J.nu()-st)/1000;cijfers(e,x<0?Math.ceil(-x):klaar?'Klaar!':Math.floor(x))};clearInterval(klok);f();klok=setInterval(f,100)},
  discobal(){bingo()}
 };
 // ---- bingo: the ball turns here at the same time as on the phone
 const c=$('#c'),g=c.getContext('2d');let W=0,H=0,ang=.6,lamp=null,bw=-1,balKey='';const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const verf=()=>{if(S&&S.spel==='discobal')tekenBal(g,W,H,{ang,win:bw,lamp,lab:arr(S.lab).length===5?S.lab.map(l=>arr(l).map(String)):[[],[],[],[],[]]})};
 new ResizeObserver(()=>{const b=c.getBoundingClientRect(),q=Math.min(devicePixelRatio||1,1.5);W=b.width;H=b.height;c.width=W*q;c.height=H*q;g.setTransform(q,0,0,q,0,0);verf()}).observe(c);
-const tekst=(h,p)=>{const e=$('#balt'),x=`<h1 class="${/^\d{1,2}$/.test(h)?'tik':''}">${esc(h)}</h1>${p?`<p>${esc(p)}</p>`:''}<div id="an"></div><div id="mk"></div>`;if(e.dataset.h!==x){e.dataset.h=x;e.innerHTML=x}const om=S.f==='done'||S.f==='answer';antwoorden($('#an'),om?S.kaarten:[]);minis($('#mk'),om||['spin','timer'].includes(S.f)?[]:S.m2);const k=x+JSON.stringify(om?S.kaarten:S.m2)+S.f;if(k!==pasK){pasK=k;pas()}};let pasK='';
+const tekst=(h,p)=>{const e=$('#balt'),tel=/^\d{1,2}$/.test(h),x=`<h1 class="${tel?'tik':''}">${tel?'':esc(h)}</h1>${p?`<p>${esc(p)}</p>`:''}<div id="an"></div><div id="mk"></div>`;if(e.dataset.h!==x){e.dataset.h=x;e.innerHTML=x}if(tel)cijfers(e.firstElementChild,h);const om=S.f==='done'||S.f==='answer';antwoorden($('#an'),om?S.kaarten:[]);minis($('#mk'),om||['spin','timer'].includes(S.f)?[]:S.m2);const k=x+JSON.stringify(om?S.kaarten:S.m2)+S.f;if(k!==pasK){pasK=k;pas()}};let pasK='';
 const plons=n=>{if(geluid&&!S.stil)klank(n)};
 function bingo(){
  $('main').hidden=true;$('#bal').hidden=false;const w=Number.isInteger(S.w)&&S.w>=0&&S.w<5?S.w:-1,cat=arr(S.cat).map(String),key=[S.f,S.b,w].join(),nieuw=key!==balKey;scene='bal';
@@ -94,9 +96,9 @@ function teken(){
   if(S){store('tv-r',null);if(cast){try{window.cast.framework.CastReceiverContext.getInstance().stop()}catch(e){}setTimeout(()=>location.replace('./'),3000);return}location.replace('./');return}
   $('#naam').textContent=NAAM[''];$('#mee').hidden=true;document.body.classList.remove('mee');knoppen();if(scene!=='start'){toon('start',`<div class="lobby"><div><h1>Speel op dit scherm</h1><p>Scan de code met je gsm. Die gsm wordt de afstandsbediening. De anderen doen straks mee met hun eigen gsm.</p></div><div class="scan"><div class="qr" id="q"></div>Scan om te beginnen</div></div>`);qrs('#q',new URL('scherm/#'+r,GEEN).href)}return}
  $('#naam').textContent=NAAM[S.spel]||'';S.m2=S.spel==='discobal'?kaarten2():[];muziek();
- const aan=arr(S.aan);if(S.f==='lobby'&&aan.some(k=>!oudAan.includes(k))&&geluid)klank('plop');oudAan=aan;
- const j=veilig(S.j),klein=j&&S.f!=='lobby'&&S.spel!=='codewoord';$('#mee').hidden=!klein;document.body.classList.toggle('mee',!!klein);if(klein)qrs('#mq',j);
- if(S.spel&&Object.prototype.hasOwnProperty.call(SPEL,S.spel))SPEL[S.spel]();else toon('kies','<h1>Kies een spel op de gsm</h1><p>Het verschijnt vanzelf hier.</p>');
+ const er=arr(S.wie).filter(x=>x&&x[1]).map(x=>x[0]);if(oudWie&&er.some(x=>!oudWie.includes(x))&&geluid&&S.f!=='lobby')klank('plop');oudWie=er;const aan=arr(S.aan);if(S.f==='lobby'&&aan.some(k=>!oudAan.includes(k))&&geluid)klank('plop');oudAan=aan;
+ const j=veilig(S.lob)||veilig(S.j),klein=j&&S.f!=='lobby'&&S.f!=='kies'&&S.spel!=='codewoord';$('#mee').hidden=!klein;document.body.classList.toggle('mee',!!klein);if(klein)qrs('#mq',j);
+ if(S.spel&&Object.prototype.hasOwnProperty.call(SPEL,S.spel))SPEL[S.spel]();else{const n=arr(S.wie).length,l=veilig(S.lob);toon('kies',`<div class="lobby"><div><h1>${n?'Wie doet er mee?':'Verbonden'}</h1><p>Scan de code en geef je naam in. Is iedereen er? Dan kiest ${S.leid?esc(S.leid):'de afstandsbediening'} een spel.</p>${wie()}</div>${l?'<div class="scan"><div class="qr" id="q"></div>Scan en doe mee</div>':''}</div>`);qrs('#q',l)}
  effect();knoppen();
 }
 // the four fullest cards; everybody sees all cards on their own phone
@@ -108,7 +110,7 @@ function effect(){
 }
 // ---- music, on request of the phone
 const player=new Audio();
-player.addEventListener('playing',()=>{if('mediaSession'in navigator&&self.MediaMetadata)navigator.mediaSession.metadata=new MediaMetadata({title:'Geheim nummer',artist:'Spelletjes'});meld({m:cur,s:'speelt'})});player.addEventListener('error',()=>{if(cur){reden='media '+(player.error?player.error.code:'');meld({m:cur,s:'fout'})}});
+player.addEventListener('playing',()=>{if('mediaSession'in navigator&&self.MediaMetadata)navigator.mediaSession.metadata=new MediaMetadata({title:'Geheim nummer',artist:'Spelletjes'});if(cur)meld({m:cur,s:'speelt'})});player.addEventListener('error',()=>{if(cur){reden='media '+(player.error?player.error.code:'');meld({m:cur,s:'fout'})}});
 // The song is fetched whole and played the same way as the sound effects. The built-in media player of a Chromecast is
 // slow to start or doesn't start at all; it is only the second choice, for when this doesn't work.
 const nummers=new Map();let bron=null,bezig=false,waar=0,sinds=0,voor='';

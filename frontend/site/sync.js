@@ -5,7 +5,8 @@ const letters=n=>Array.from({length:n},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[rnd(24)]).
 const schoon=v=>typeof v==='string'?v.replace(/[<>]/g,c=>c==='<'?'‹':'›'):Array.isArray(v)?v.map(schoon):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[schoon(k),schoon(x)])):v;
 // a public mark of a phone. Its real id stays secret, because that id is what lets it speak for its player
 const merk=id=>Math.floor(zaai('merk'+id)()*1e9);
-const _post=(pad,b)=>fetch(SYNC+'/r/'+pad,{method:'POST',body:JSON.stringify(b)});
+// when the server is busy (429, 503) the message goes again a little later; b can be a function, to send what is newest then
+const _post=async(pad,b)=>{for(let k=0;;k++){const x=await fetch(SYNC+'/r/'+pad,{method:'POST',body:JSON.stringify(typeof b==='function'?b():b)});if(k>4||x.status!==429&&x.status!==503)return x;await new Promise(r=>setTimeout(r,300*(k+1)+rnd(200)))}};
 const _link=(url,ev,cb)=>{       // EventSource that never gives up
  let es,t,pauze=1500,weg=false;
  const open=async()=>{clearTimeout(t);if(weg)return;es&&es.close();es=null;
@@ -42,15 +43,17 @@ function kamer(spel,cb={}){
   H.bewaar();if(s&&H.bezet().join()!==z.join())stuur()};setInterval(()=>{if(H.up)stoelen()},2e4);
  const net=u=>{const v=H.up;H.up=u;if(!cb.stil)netTeken(u);if(v!==u&&cb.net)cb.net(u)};
  async function stuur(){if(bezig){vuil=true;return true}bezig=true;let ok=false;
-  try{do{vuil=false;const r=await _post(K.r+'/state',{k:K.k,s:s&&typeof s==='object'?{...s,z:(z=H.bezet())}:s});ok=r.ok}while(vuil)}catch(e){}bezig=false;return ok}
+  try{do{vuil=false;const r=await _post(K.r+'/state',()=>({k:K.k,s:s&&typeof s==='object'?{...s,z:(z=H.bezet())}:s}));ok=r.ok}while(vuil)}catch(e){}bezig=false;return ok}
  H.bewaar();if(K.aan||(spel!=='tv'&&typeof naarTv==='function'&&TV))setTimeout(H.open);return H;   // with a big screen, players join from the code shown there
 }
 // A phone that joins. cb.stand(state) on every change, cb.net(up). send() keeps only the last message.
 function meedoen(r,cb={}){
  let id=load('toestel','');if(!/^[A-Z]{12}$/.test(id)){id=letters(12);store('toestel',id)}
- let off=0,laatst;const J={up:false,s:null,merk:merk(id),bezet:i=>!!(J.s&&Array.isArray(J.s.z)&&J.s.z.some(([a,m])=>a===i&&m!==J.merk)),nu:()=>Date.now()+off,send(d){laatst=d;return _post(r+'/msg',{i:id,d}).then(x=>x.ok,()=>false)}};
- const net=u=>{const v=J.up;J.up=u;netTeken(u);if(v!==u&&cb.net)cb.net(u)};
- netTeken(false);
+ let off=0,laatst,druk=false;const rij=[];const J={up:false,s:null,merk:merk(id),bezet:i=>!!(J.s&&Array.isArray(J.s.z)&&J.s.z.some(([a,m])=>a===i&&m!==J.merk)),nu:()=>Date.now()+off,send(d){laatst=d;return new Promise(ok=>{rij.push([d,ok]);while(rij.length>10)rij.shift()[1](false);if(!druk)leeg()})}};
+ // one at a time: two requests at once can arrive in the wrong order, and then an old answer would replace the new one
+ const leeg=async()=>{druk=true;while(rij.length){const [d,ok]=rij.shift();ok(await _post(r+'/msg',{i:id,d}).then(x=>x.ok,()=>false))}druk=false};
+ const net=u=>{const v=J.up;J.up=u;if(!cb.stil)netTeken(u);if(v!==u&&cb.net)cb.net(u)};
+ if(!cb.stil)netTeken(false);
  _link(`${SYNC}/r/${r}/guest?i=${id}`,['state'],{max:cb.max,uur:n=>off=n-Date.now(),down:()=>net(false),state(d){J.s=d.s;const nieuw=!J.up;net(true);if(nieuw&&laatst!==undefined)J.send(laatst);cb.stand&&cb.stand(d.s)}});
  return J;
 }
@@ -65,7 +68,11 @@ function koppel(H,url,uitleg,terug,namen){
 }
 // guest: choose who you are; remembered for this room
 const mijnStoel=r=>{const z=load('zetel',null);return z&&z.r===r&&Number.isInteger(z.i)?z.i:null};
-const kiesStoel=(r,namen,klaar,bezet=()=>false)=>screen_(`<h1>Wie ben jij?</h1>${namen.some((n,i)=>bezet(i))?'<p>Staat jouw naam al vast? Vraag wie het spel leidt om hem los te maken.</p>':''}<div class="stoelen">${namen.map((n,i)=>`<button type="button" data-i="${i}" ${bezet(i)?'disabled':''}>${esc(n)}${bezet(i)?'<small>Al gekozen</small>':''}</button>`).join('')}</div>`,{'[data-i]':(e,b)=>{store('zetel',{r,i:+b.dataset.i});klaar(+b.dataset.i)}});
+let _vanzelf=false;
+const kiesStoel=(r,namen,klaar,bezet=()=>false)=>{
+ // came in with a name through the big screen: take the seat with that name, once
+ const v=load('volg',null),mij=v?String(v.als||load('mijnnaam','')||'').trim():'',k=!_vanzelf&&mij?namen.findIndex((n,i)=>n===mij&&!bezet(i)):-1;if(k>=0){_vanzelf=true;store('zetel',{r,i:k});klaar(k);return}
+ screen_(`<h1>Wie ben jij?</h1>${namen.some((n,i)=>bezet(i))?'<p>Staat jouw naam al vast? Vraag wie het spel leidt om hem los te maken.</p>':''}<div class="stoelen">${namen.map((n,i)=>`<button type="button" data-i="${i}" ${bezet(i)?'disabled':''}>${esc(n)}${bezet(i)?'<small>Al gekozen</small>':''}</button>`).join('')}</div>`,{'[data-i]':(e,b)=>{store('zetel',{r,i:+b.dataset.i});klaar(+b.dataset.i)}})};
 // new room: prefer a code whose first questions have not been seen on this phone
 const verseKamer=(H,sleutel,vraag,aantal,totaal)=>{if(H.K.R||H.K.aan)return;let used=load(sleutel,[]);if(!Array.isArray(used)||used.length>totaal-aantal){used=[];store(sleutel,used)}
  const u=new Set(used),tel=r=>{let t=0;for(let i=0;i<aantal;i++)if(u.has(vraag(r,i)))t++;return t};let best=H.K.r,b=tel(best);

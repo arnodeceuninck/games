@@ -30,7 +30,7 @@ test('refuses wrong key, wrong origin, bad and oversized input', () => run(async
   assert.equal((await fetch(u + '/health')).status, 200);
 }));
 test('limits requests per address', () => run(async ({ post }) => {
-  const c = await Promise.all([...Array(200)].map(() => post(`/r/${R}/state`, { k: K, s: 1 }).then(r => r.status)));
+  const c = await Promise.all([...Array(900)].map(() => post(`/r/${R}/state`, { k: K, s: 1 }).then(r => r.status)));
   assert.ok(c.includes(429)); assert.ok(c.includes(200));
 }));
 test('one address cannot use up all rooms, and a used room is never removed', () => run(async ({ u, listen }) => {

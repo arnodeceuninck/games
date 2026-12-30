@@ -1,6 +1,6 @@
 {
 let n=load('mee-n',6),names=loadNames(),goal=8,S=load('meelopers',null),vraag,mee,uniek,scherm='',mijn='';
-if(!Number.isInteger(n)||n<4||n>12)n=6;
+if(!Number.isInteger(n)||n<4||n>12)n=6;[n,names]=metPloeg('meelopers',n,names,4,12);
 if(!(S&&Array.isArray(S.score)&&S.score.length>3&&S.score.length<13&&S.score.every(Number.isInteger)&&S.goal>0))S=null;
 const link=()=>new URL('bordje/#'+H.r+'-'+N(),location.href).href;
 const H=kamer('meelopers',{tv:x=>({...x,j:link(),vraag:x.f==='lobby'||!vraag?null:vraag,klaar:x.f==='vraag'&&S?lijst().map((_,k)=>k).filter(k=>antw(k)):[]}),gast:()=>ververs(),net:()=>ververs()});

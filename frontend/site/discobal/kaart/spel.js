@@ -48,7 +48,7 @@ $('new').addEventListener('click',()=>{if(!sure&&s.x.length){$('new').textConten
 // optional: follow the ball. Without the server the card works on its own.
 const VOL={solo:'Groep of solo?',pre:'Voor 2000?',y4:'Jaar, 4 ernaast mag',dec:'Decennium',y2:'Jaar, 2 ernaast mag',title:'Titel',exact:'Exact jaar',name:'Artiest',y3:'Jaar, 3 ernaast mag'};
 let naam='';try{naam=String(JSON.parse(localStorage.getItem('spel-mijnnaam')||'""'))}catch(e){}
-function stuur(){if(J)J.send({naam:naam.trim().slice(0,20)||'Speler',a:s.a,b:s.b,bingo,c:s.card.join(''),x:s.x.reduce((m,i)=>m|1<<i,0)})}
+function stuur(){if(J&&naam.trim())J.send({naam:naam.trim().slice(0,20),a:s.a,b:s.b,bingo,c:s.card.join(''),x:s.x.reduce((m,i)=>m|1<<i,0)})}
 function volg(){
  document.body.classList.toggle('om',J.up&&!!J.s&&(J.s.f==='done'||J.s.f==='answer'));   // the own answer is in the list then
  clearInterval(klok);antwoorden($('antw'),J.up&&J.s&&(J.s.f==='done'||J.s.f==='answer')?J.s.m:[],J.merk);minis($('rest'),J.up&&J.s&&J.s.m,J.merk);$('net2').textContent=J.up?'Verbonden':'Niet verbonden';const h=J.s,L=$('live');
@@ -59,12 +59,17 @@ function volg(){
  const kl=COL[h.w];L.hidden=false;L.classList.toggle('leeg',!kl);L.style.setProperty('--k',kl?kl[1]:'#33253a');
  const vraag=kl?VOL[(s.side==='A'?A:s.B)[h.w]]:'',zet=(t,p)=>{$('lt').textContent=t;$('lp').textContent=p};
  if(!kl)zet(h.f==='spin'?'De bal draait':'Wacht op de bal','');
- else if(h.f==='timer'){const f=()=>zet(Math.max(0,Math.ceil((h.eind-J.nu())/1000))+' · '+vraag,kl[0]+'. Schrijf je antwoord.');f();klok=setInterval(f,200)}
+ else if(h.f==='timer'){zet('',kl[0]+'. Schrijf je antwoord.');const t=document.createElement('span');t.style.cssText='display:inline-block;min-width:1.5em';$('lt').append(t,vraag);const f=()=>cijfers(t,Math.max(0,Math.ceil((h.eind-J.nu())/1000)));f();klok=setInterval(f,200)}
  else if(h.f==='done')zet('Tijd is om',vraag);
  else if(h.f==='answer'&&h.ant)zet(h.ant.h,h.ant.p+'. Juist? Kruis een vakje in '+kl[0].toLowerCase()+' aan.');
  else zet(vraag,kl[0]+'. Straks speelt het nummer.');
 }
-if(room){J=meedoen(room,{stand:volg,net:volg});$('wie').hidden=false;$('naam').value=naam;$('net2').textContent='Niet verbonden';$('naam').addEventListener('input',()=>{naam=$('naam').value;try{localStorage.setItem('spel-mijnnaam',JSON.stringify(naam))}catch(e){}clearTimeout(st);st=setTimeout(stuur,500)});stuur()}
+if(room){J=meedoen(room,{stand:volg,net:volg});$('wie').hidden=false;$('naam').value=naam;$('net2').textContent='Niet verbonden';$('naam').addEventListener('input',()=>{naam=$('naam').value;try{localStorage.setItem('spel-mijnnaam',JSON.stringify(naam))}catch(e){}clearTimeout(st);st=setTimeout(stuur,500)});stuur()
+ // a linked card has a name, so that everybody knows whose it is. The leading phone may have asked it already
+ const v=load('volg',null);if(v&&v.als){naam=String(v.als);$('naam').value=naam;stuur()}
+ if(!naam.trim()){document.body.classList.add('poort');$('poort').hidden=false;const f=$('pn'),t=()=>$('pk').disabled=!f.value.trim();t();f.addEventListener('input',t);if(self===top)f.focus();
+  $('poort').addEventListener('submit',e=>{e.preventDefault();if(!f.value.trim())return;naam=$('naam').value=f.value.trim();store('mijnnaam',naam);$('poort').hidden=true;document.body.classList.remove('poort');stuur()})}
+}
 // inside the remote of the big screen: the ball and the side are already shown around it
 if(self!==top){document.body.classList.add('in');$('a').placeholder='Jouw antwoord';$('a').setAttribute('aria-label','Jouw antwoord')}
 save();show();

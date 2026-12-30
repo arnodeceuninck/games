@@ -2,7 +2,7 @@
 let n=load('zing-n',4),names=loadNames(),goal=10,taal=load('zing-taal','beide'),score=[],uit=new Set(),word='',tick,T=0,scherm='',ds,laatst=null,G=load('zing-spel',null);
 if(!(G&&Array.isArray(G.score)&&G.score.length>1&&G.score.length<7&&G.score.every(Number.isInteger)&&G.goal>0))G=null;
 const keep=()=>{G=score.length?{score:[...score],goal}:null;store('zing-spel',G)};
-if(![2,3,4,5,6].includes(n))n=4;if(!['beide','nl','en'].includes(taal))taal='beide';
+if(![2,3,4,5,6].includes(n))n=4;[n,names]=metPloeg('zing',n,names,2,6);if(!['beide','nl','en'].includes(taal))taal='beide';
 const ruw=k=>(names[k]||'').trim()||'Speler '+(k+1),nm=k=>esc(ruw(k)),kl=k=>KLEUR[k][1],lijst=()=>[...Array(n).keys()].map(ruw);
 // T changes with every new chance to press, so a late press for an older word never counts; the server decides who was first
 const link=()=>new URL('knop/#'+H.r,location.href).href;

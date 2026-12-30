@@ -48,3 +48,6 @@ if('serviceWorker'in navigator&&isSecureContext)navigator.serviceWorker.register
  send({page:location.pathname,from:document.referrer});tekens.forEach(n=>addEventListener(n,leeft,{passive:true}));
  let al=false;gespeeld=()=>{if(!al){al=true;send({link:'played '+location.pathname})}};
 })();
+// a number that counts: every digit gets the same width, because in this font a 0 is much wider than a 2
+const cijfers=(e,t)=>{t=String(t);if(e.dataset.c===t&&e.childElementCount)return;e.dataset.c=t;if(!/^\d+$/.test(t)){e.textContent=t;return}
+ e.replaceChildren(...[...t].map(d=>{const s=document.createElement('span');s.style.cssText='display:inline-block;width:.71em;text-align:center';s.textContent=d;return s}))};

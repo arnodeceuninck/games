@@ -2,7 +2,7 @@
 let n=load('aap-n',5),names=loadNames(),ronden=1,score,start=0,Z,i,weg,L,scherm='',kies=null,G=load('aap-spel',null);
 if(!(G&&Array.isArray(G.score)&&G.score.length>3&&G.score.length<11&&G.score.every(Number.isInteger)&&G.ronden>0&&Number.isInteger(G.start)))G=null;
 const keep=v=>store('aap-spel',G=v?{score:[...score],ronden,start,gedaan:H.K.R-start}:null);
-if(!Number.isInteger(n)||n<4||n>10)n=5;
+if(!Number.isInteger(n)||n<4||n>10)n=5;[n,names]=metPloeg('aap',n,names,4,10);
 const H=kamer('aap',{tv:x=>({...x,j:url(),...(x.f==='lobby'||!Z?{}:{rader:Z.rader,P:Z.P,wacht:x.f==='kijk'?Z.P.filter(k=>!keek(k)):[]}),...(x.f==='raad'||x.f==='einde'?{q:Z.q[0]}:{}),...(x.f==='einde'?{antw:Z.q[1],waar:Z.waar}:{})}),gast(){if(scherm==='koppel')wieDoetMee(H,lijst());if(scherm==='wacht')wacht()},net(){if(scherm==='koppel')wieDoetMee(H,lijst());if(scherm==='wacht'&&!H.up)verdeel()}});
 verseKamer(H,'aap-gezien',(r,k)=>aapVraag(r,k)[0],10,VRAGEN.length);
 const ruw=k=>(names[k]||'').trim()||'Speler '+(k+1),nm=k=>esc(ruw(k)),lijst=()=>[...Array(n).keys()].map(ruw);
