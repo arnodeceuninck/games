@@ -10,7 +10,7 @@ function wachten(){
  r=letters(8);store('tv-r',{r,t:Date.now()});begin()}
 function begin(){
  if(J){location.replace('./');return}
- J=meedoen(r,{max:2500,stand:s=>{if(s&&s.f==='wacht'){player.pause();cur='';if(S)return;s={spel:'',f:'kies'}}S=s&&typeof s==='object'?s:null;teken()}   // 'wacht': the phone is opening another page
+ J=meedoen(r,{max:2500,stand:s=>{if(s&&s.f==='wacht'){stil();cur='';if(S)return;s={spel:'',f:'kies'}}S=s&&typeof s==='object'?s:null;teken()}   // 'wacht': the phone is opening another page
  ,net:up=>{up_=up;lijn();if(up)meld()}});teken();
 }
 let up_=false;const lijn=()=>{$('#lijn').textContent=!S?'':up_?'Bediend met een gsm of laptop':'Even geen verbinding'};
@@ -109,11 +109,23 @@ function effect(){
 // ---- music, on request of the phone
 const player=new Audio();
 player.addEventListener('playing',()=>{if('mediaSession'in navigator&&self.MediaMetadata)navigator.mediaSession.metadata=new MediaMetadata({title:'Geheim nummer',artist:'Spelletjes'});meld({m:cur,s:'speelt'})});player.addEventListener('error',()=>{if(cur){reden='media '+(player.error?player.error.code:'');meld({m:cur,s:'fout'})}});
+// The song is fetched whole and played the same way as the sound effects. The built-in media player of a Chromecast is
+// slow to start or doesn't start at all; it is only the second choice, for when this doesn't work.
+const nummers=new Map();let bron=null,bezig=false,waar=0,sinds=0,voor='';
+const haal=src=>{let p=nummers.get(src);if(p)return p;const st=new AbortController(),t=setTimeout(()=>st.abort(),10000);
+ p=fetch(src,{signal:st.signal}).then(r=>{if(!r.ok)throw new Error('http '+r.status);return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>_ctx().decodeAudioData(b,ok,no)));
+ p.then(()=>clearTimeout(t),()=>{clearTimeout(t);nummers.delete(src)});nummers.set(src,p);while(nummers.size>2)nummers.delete(nummers.keys().next().value);return p};
+const stil=()=>{bezig=false;if(bron){waar+=_ac.currentTime-sinds;bron.onended=null;try{bron.stop()}catch(e){}bron=null}player.pause()};
+const metSpeler=m=>{if(player._n!==m.n){player._n=m.n;player.src=m.src}player.loop=!!m.loop;
+ player.play().catch(e=>{if(e.name==='AbortError')return;reden=e.name;if(e.name==='NotAllowedError'&&!(_ac&&_ac.state==='running')){geluid=false;knoppen()}meld({m:cur,s:'fout'})})};
 function muziek(){
- const m=S.m;if(!m||!m.aan||!geluid){player.pause();return}
- if(!/^https:\/\/p\.scdn\.co\/mp3-preview\/[0-9a-f]{40}$/.test(m.src))return;
- if(m.n!==cur){cur=m.n;player.src=m.src;player.loop=!!m.loop}else if(!player.paused||player.ended)return;
- player.play().catch(e=>{if(e.name==='AbortError')return;reden=e.name;if(e.name==='NotAllowedError'){geluid=false;knoppen()}meld({m:cur,s:'fout'})});
+ const m=S.m;if(!m||!/^https:\/\/p\.scdn\.co\/mp3-preview\/[0-9a-f]{40}$/.test(m.src)||!geluid){stil();return}
+ if(!m.aan){stil();if(voor!==m.src){voor=m.src;haal(m.src).then(()=>meld({klaar:1}),()=>{voor=''})}return}   // fetch ahead: the next song is known before it starts
+ if(m.n!==cur){stil();cur=m.n;waar=0}else if(bezig)return;
+ bezig=true;const n=cur,nog=()=>cur===n&&bezig;meld({m:n,s:'laadt'});
+ haal(m.src).then(b=>{if(!nog())return;const c=_ctx();if(c.state!=='running')throw new Error('geluid '+c.state);
+  bron=c.createBufferSource();bron.buffer=b;bron.loop=!!m.loop;bron.connect(c.destination);bron.onended=()=>{bron=null};bron.start(0,waar%b.duration);sinds=c.currentTime;reden='';meld({m:n,s:'speelt'})
+ }).catch(e=>{if(nog()){reden=String(e.message||e.name).slice(0,30);metSpeler(m)}});
 }
 // ---- sound and full screen need one click on a laptop; a Chromecast allows sound by itself
 const knoppen=()=>{const v=$('#vol'),a=$('#geluid');a.hidden=geluid||cast;$('#stop').hidden=cast;$('#cc').hidden=cast||!!S;a.classList.toggle('eerst',!geluid);v.hidden=!document.fullscreenEnabled||!!document.fullscreenElement||cast};
@@ -129,7 +141,9 @@ if(cast){const s=document.createElement('script');s.src='https://www.gstatic.com
 {const h=location.hash.slice(1).toUpperCase(),o=load('tv-r',null);laadNummers('../discobal/songs.json').then(()=>S&&teken(),()=>{});
  if(/^[A-Z]{8}$/.test(h)){r=h;store('tv-r',{r,t:Date.now()});begin()}else if(o&&/^[A-Z]{8}$/.test(o.r)&&Date.now()-o.t<12*UUR){r=o.r;begin()}else wachten()}
 // may this screen play without a click? Ask the player itself, and ask a slow Chromecast again: nobody can click there
-const proef=()=>{if(geluid||cur)return;player.src=STIL;player.play().then(()=>{if(geluid)return;geluid=true;reden='';_ctx();meld();knoppen();if(S)muziek()},e=>{if(e.name!=='AbortError'&&reden!==e.name){reden=e.name;meld()}})};
+const mag=()=>{if(geluid)return;geluid=true;reden='';meld();knoppen();if(S)muziek()};
+const proef=()=>{if(geluid||cur)return;const x=_ctx();if(x){if(x.state==='running')return mag();x.onstatechange=()=>{if(x.state==='running')mag()}}
+ player.src=STIL;player.play().then(()=>{_ctx();mag()},e=>{if(e.name!=='AbortError'&&reden!==e.name){reden=e.name;meld()}})};
 proef();if(cast)for(const t of[1500,4000,9000,20000])setTimeout(proef,t);
 knoppen();
 }

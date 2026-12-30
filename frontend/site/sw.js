@@ -1,6 +1,6 @@
 // Network first, so a new version shows at once; the saved copy is only for when there is no connection.
 // Add new files here. Music previews are never saved.
-const C='spelletjes-7',F=['','manifest.webmanifest','icoon-192.png','icoon-512.png','basis.css','basis.js','sync.js','icoon.svg','geluid.js','hub.js','scherm.js','confetti.js','tv/','tv/spel.js','tv/tv.css','scherm/','scherm/spel.js','discobal/bal.js',
+const C='spelletjes-8',F=['','manifest.webmanifest','icoon-192.png','icoon-512.png','basis.css','basis.js','sync.js','icoon.svg','geluid.js','hub.js','scherm.js','confetti.js','tv/','tv/spel.js','tv/tv.css','scherm/','scherm/spel.js','discobal/bal.js',
  'discobal/','discobal/spel.js','discobal/kaart/spel.js','discobal/qrcode.js','discobal/songs.json','discobal/kaart/','tijdlijn/','tijdlijn/spel.js','tijdlijn/lijn.js','tijdlijn/lijn.css','tijdlijn/speler/','tijdlijn/speler/spel.js','discobal/mini.js','discobal/mini.css','kort-van-stof/','kort-van-stof/kaarten.js','kort-van-stof/spel.js',
  'zing-het/','zing-het/woorden.js','zing-het/spel.js','zing-het/knop/','zing-het/knop/spel.js',
  'codewoord/','codewoord/woorden.js','codewoord/spel.js','codewoord/sleutel/','codewoord/sleutel/spel.js','codewoord/meekijken/','codewoord/meekijken/spel.js',

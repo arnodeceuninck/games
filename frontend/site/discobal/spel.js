@@ -99,7 +99,7 @@ function start(){
  state='load';alt();btn('Nummer laadt',true);tries=0;go();
 }
 function go(){
- clearTimeout(wait);wait=setTimeout(fail,9000);
+ clearTimeout(wait);wait=setTimeout(fail,tvKlinkt()?16000:9000);
  const p=player.play();if(p)p.catch(e=>{if(state!=='load'||e.name==='AbortError')return;if(e.name==='NotAllowedError'){clearTimeout(wait);state='result';ready()}else if(!player.error||tries===0)fail()});
 }
 function fail(){

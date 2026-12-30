@@ -16,22 +16,22 @@ class Speler extends EventTarget{
  constructor(){super();this.a=new Audio();this.n=0;this.op=this.bezig=this.ack=this.stuk=this.vers=false;this._s='';this._l='';Speler.een=this;for(const e of['playing','error'])this.a.addEventListener(e,()=>{if(!this.op)this.dispatchEvent(new Event(e))})}
  set preload(v){this.a.preload=v}
  get loop(){return this.a.loop}set loop(v){this.a.loop=v}
- get src(){return this._s}set src(u){this._s=u;this.vers=true;this.ack=this.stuk=false;if(!tvKlinkt()){this.op=false;this.a.src=this._l=u}}
+ get src(){return this._s}set src(u){this._s=u;this.vers=true;this.ack=this.stuk=false;if(tvKlinkt()&&!u.startsWith('data:')){this._stop();_st.m={n:0,src:u,loop:this.loop,aan:0};_duw()}else{this.op=false;this.a.src=this._l=u}}   // the screen can fetch it ahead
  get paused(){return this.op?!this.bezig:this.a.paused}
  get currentTime(){return this.op?+this.ack:this.a.currentTime}set currentTime(v){if(this.op)this.vers=true;else this.a.currentTime=v}
  get error(){return this.op?this.stuk||null:this.a.error}
  play(){
   if(!tvKlinkt()||this._s.startsWith('data:')){this._stop();this.op=false;if(this._l!==this._s)this.a.src=this._l=this._s;return this.a.play()}
   this.a.pause();this.op=this.bezig=true;if(this.vers||!this.n){this.n=Date.now();this.vers=this.ack=this.stuk=false}
-  _st.m={n:this.n,src:this._s,loop:this.loop,aan:1};_duw();if(this.ack)return Promise.resolve();clearTimeout(this.w);this.w=setTimeout(()=>this._terug(),6000);return new Promise((ok,no)=>{this.ok=ok;this.no=no})}
- // the screen doesn't manage: play it here. Only if that works, the screen is to blame and not the song
+  _st.m={n:this.n,src:this._s,loop:this.loop,aan:1};_duw();if(this.ack)return Promise.resolve();clearTimeout(this.w);this.laadt=false;this.w=setTimeout(()=>{if(this.laadt)this.w=setTimeout(()=>this._terug(),7000);else this._terug()},6000);return new Promise((ok,no)=>{this.ok=ok;this.no=no})}
+ // the screen doesn't manage: play it here. Once can be bad luck, twice in a row is not. Only if that works, the screen is to blame and not the song
  _terug(){if(!this.op||this.ack)return;clearTimeout(this.w);const {ok,no}=this;this.op=this.bezig=false;_st.m={..._st.m,aan:0};_duw();this.a.src=this._l=this._s;
-  this.a.play().then(()=>{Speler.weiger=true;ok&&ok();_tvGast()},e=>{if(e.name==='NotAllowedError')Speler.weiger=true;no&&no(e)})}
+  this.a.play().then(()=>{Speler.mis++;Speler.weiger=Speler.mis>1;ok&&ok();_tvGast()},e=>{if(e.name==='NotAllowedError')Speler.weiger=true;no&&no(e)})}
  _stop(){clearTimeout(this.w);if(this.bezig){this.bezig=false;_st.m={..._st.m,aan:0};_duw();if(this.no&&!this.ack)this.no(new DOMException('','AbortError'))}}
  pause(){this.a.pause();this._stop()}
- hoor(d){if(!this.op||d.m!==this.n)return;if(d.s==='speelt'&&!this.ack){this.ack=true;clearTimeout(this.w);this.ok&&this.ok();this.dispatchEvent(new Event('playing'))}else if(d.s==='fout')this._terug()}
+ hoor(d){if(d.klaar)Speler.mis=0;if(!this.op||d.m!==this.n)return;if(d.s==='laadt')this.laadt=true;else if(d.s==='speelt'&&!this.ack){this.ack=true;Speler.mis=0;clearTimeout(this.w);this.ok&&this.ok();this.dispatchEvent(new Event('playing'))}else if(d.s==='fout')this._terug()}
 }
-Speler.weiger=false;
+Speler.weiger=false;Speler.mis=0;
 let _had=0;   // 0: no screen, 1: connected, 2: with sound
 const _gezien=()=>{if(schermen().length)store('tv-gezien',Date.now())};if(TV)setInterval(_gezien,6e4);
 function _tvGast(){const l=schermen();_gezien();for(const g of l)if(Speler.een)Speler.een.hoor(g.d);const e=document.getElementById('tvk');if(e){e.classList.toggle('aan',l.length>0);e.setAttribute('aria-label',l.length?'Verbonden met '+schermNaam():'Groot scherm niet gevonden');e.querySelector('span').textContent=l.length?'Verbonden met '+schermNaam():'Scherm niet gevonden'}

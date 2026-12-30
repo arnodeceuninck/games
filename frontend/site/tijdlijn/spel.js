@@ -51,7 +51,7 @@ function turn(){
 }
 let tries=0;
 function start(){player.src='https://p.scdn.co/mp3-preview/'+song[5];tries=0;go();choose()}
-function go(){clearTimeout(wait);wait=setTimeout(()=>{if(player.currentTime===0)fail()},9000);player.play().then(()=>clearTimeout(wait),e=>{if(e.name!=='AbortError')fail(e.name==='NotAllowedError')})}
+function go(){clearTimeout(wait);wait=setTimeout(()=>{if(player.currentTime===0)fail()},tvKlinkt()?16000:9000);player.play().then(()=>clearTimeout(wait),e=>{if(e.name!=='AbortError')fail(e.name==='NotAllowedError')})}
 function fail(tap){clearTimeout(wait);if(!tap&&tries++<3&&placed===null){song=draw();player.src='https://p.scdn.co/mp3-preview/'+song[5];go();return}const m=$('#m');if(m)m.textContent=tap?'Tik op “Pauzeer of speel” om te luisteren.':'Het nummer laadt niet. Kijk je internet na en kies een ander nummer.'}
 const toggle=()=>player.paused?player.play().catch(()=>{}):player.pause();
 function choose(){
