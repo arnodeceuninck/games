@@ -59,7 +59,7 @@ function volg(){
  const kl=COL[h.w];L.hidden=false;L.classList.toggle('leeg',!kl);L.style.setProperty('--k',kl?kl[1]:'#33253a');
  const vraag=kl?VOL[(s.side==='A'?A:s.B)[h.w]]:'',zet=(t,p)=>{$('lt').textContent=t;$('lp').textContent=p};
  if(!kl)zet(h.f==='spin'?'De bal draait':'Wacht op de bal','');
- else if(h.f==='timer'){zet('',kl[0]+'. Schrijf je antwoord.');const t=document.createElement('span');t.style.cssText='display:inline-block;min-width:1.5em';$('lt').append(t,vraag);const f=()=>cijfers(t,Math.max(0,Math.ceil((h.eind-J.nu())/1000)));f();klok=setInterval(f,200)}
+ else if(h.f==='timer'){zet('',kl[0]+'. Schrijf je antwoord.');const t=document.createElement('span');t.style.cssText='display:inline-block;min-width:1.5em';$('lt').append(t,' ',vraag);const f=()=>cijfers(t,Math.max(0,Math.ceil((h.eind-J.nu())/1000)));f();klok=setInterval(f,200)}
  else if(h.f==='done')zet('Tijd is om',vraag);
  else if(h.f==='answer'&&h.ant)zet(h.ant.h,h.ant.p+'. Juist? Kruis een vakje in '+kl[0].toLowerCase()+' aan.');
  else zet(vraag,kl[0]+'. Straks speelt het nummer.');
