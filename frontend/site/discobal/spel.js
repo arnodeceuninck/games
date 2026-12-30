@@ -10,24 +10,23 @@ const CAT={
  exact:['Exact jaar',['Exact','jaar'],'Alleen het juiste jaartal telt.'],
  name:['Artiest',['Artiest'],'Schrijf de naam van de groep of zanger op.'],
  y3:['Jaar, 3 ernaast mag',['± 3','jaar'],'Schrijf een jaartal op, hoogstens 3 jaar ernaast.']};
-// clockwise from the top right, as on the board
-const COL=[['Geel','#ffd23d'],['Groen','#4fd07f'],['Paars','#ab8bf5'],['Blauw','#45b4f2'],['Roze','#ff6bae']];
+const COL=BALKLEUR;
 const A=['y4','solo','dec','y2','pre'];
 let B=['name','title','dec','y3','exact'];
 const BG='#1c131f',INK='#fbf3f7',DARK='#1c131f',RED='#c90f28';
-let side='A',state='idle',ang=.6,win=-1,lamp=null,secs=25,sound=false,t0=0,steps=[],src='list',songs=[],played=new Set(),song=null,shown='',raf=0;
+let side='A',state='idle',ang=.6,win=-1,lamp=null,secs=25,sound=!stilte(),t0=0,steps=[],src='list',songs=[],played=new Set(),song=null,shown='',raf=0;
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 try{const s=JSON.parse(localStorage.getItem('discobal')||'{}');
- if(s.side==='B')side='B';if([15,25,40].includes(s.secs))secs=s.secs;sound=!!s.sound;if(s.src==='cards')src='cards';
+ if(s.side==='B')side='B';if([15,25,40].includes(s.secs))secs=s.secs;if(s.src==='cards')src='cards';
  if(Array.isArray(s.B)&&s.B.length===5&&s.B.every(k=>CAT[k]))B=s.B}catch(e){}
-const save=()=>{try{localStorage.setItem('discobal',JSON.stringify({side,secs,sound,B,src}))}catch(e){}};
+const save=()=>{try{localStorage.setItem('discobal',JSON.stringify({side,secs,B,src}))}catch(e){}};
 try{const p=JSON.parse(localStorage.getItem('discobal-gespeeld')||'[]');if(Array.isArray(p))played=new Set(p)}catch(e){}
 const keep=()=>{try{localStorage.setItem('discobal-gespeeld',JSON.stringify([...played]))}catch(e){}};
 
 // songs.json rows: [id, artist, title, year, 1 if group or collaboration, preview id]
 // linked cards: they follow the ball, lock when the time is up and send their answer here
-const Km=kamer('discobal',{gast:()=>kaarten(),net:()=>kaarten()});let eind=0,antw=null;
+const Km=kamer('discobal',{gast:()=>kaarten(),net:()=>kaarten(),tv:({m,...x})=>({...x,kaarten:m,secs,stil:sound?0:1,lab:cats().map(k=>CAT[k][1]),cat:win<0?null:[CAT[cats()[win]][0],CAT[cats()[win]][2]],draai:state==='spin'?draai:null,n:Km.lijst().length,j:kaartLink()})});let draai=null;const kaartLink=()=>new URL('kaart/#'+(side==='B'?'B-'+B.join('-'):'A')+'-'+Km.r,location.href).href;let eind=0,antw=null;
 const pub=()=>{Km.set({f:state,w:win,side,B,b:Km.K.R,eind:state==='timer'?eind:0,ant:state==='answer'?antw:null,m:(laatsteM=alleKaarten())});for(const i of['sa','sb','open'])$(i).disabled=busy();kaarten()};
 // everybody's card, for all phones; answers only once the time is up
 let laatsteM=[];const alleKaarten=()=>Object.entries(Km.gasten).filter(([,g])=>g.on&&g.d&&/^[0-4]{25}$/.test(g.d.c)&&Number.isInteger(g.d.x)).slice(0,24).map(([i,g])=>[merk(i),String(g.d.naam||'Speler').slice(0,20),g.d.c,g.d.x&33554431,(state==='done'||state==='answer')&&g.d.b===Km.K.R&&typeof g.d.a==='string'?g.d.a.trim().slice(0,40):'']);
@@ -38,9 +37,9 @@ function kaarten(){
  const n=Km.lijst().length,l=gegeven(),toon=(state==='done'||state==='answer')&&n>0;$('ans').hidden=!toon;$('ans').textContent=`Antwoorden (${l.length} van ${n})`;
  $('kwie').textContent=Km.up?(n?'Verbonden: '+Km.lijst().map(g=>g.d.naam||'Speler').join(', '):'Nog geen kaarten verbonden.'):'Geen verbinding. De kaarten werken ook zo, maar volgen de bal dan niet.';
  $('lijst').replaceChildren(...l.map(g=>{const li=document.createElement('li'),a=document.createElement('span'),b=document.createElement('b');a.textContent=g.d.naam||'Speler';b.textContent=g.d.a;li.append(a,b);return li}));
- for(const i in Km.gasten){const g=Km.gasten[i];if(g.d&&g.d.bingo&&g.on){if(!gezienBingo.has(i)){gezienBingo.add(i);$('bing').textContent=(g.d.naam||'Iemand')+' heeft bingo!';$('bing').hidden=false;buzz([100,60,100,60,300])}}else gezienBingo.delete(i)}
+ for(const i in Km.gasten){const g=Km.gasten[i];if(g.d&&g.d.bingo&&g.on){if(!gezienBingo.has(i)){gezienBingo.add(i);$('bing').textContent=(g.d.naam||'Iemand')+' heeft bingo!';$('bing').hidden=false;fx('win');buzz([100,60,100,60,300])}}else gezienBingo.delete(i)}
 }
-const player=new Audio();player.preload='auto';
+const player=new Speler();player.preload='auto';
 const music=()=>src==='list'&&songs.length>0;
 const todo=()=>songs.filter(x=>!played.has(x[0]));
 const count=()=>{$('left').textContent=songs.length?`Nog ${todo().length} van ${songs.length} nummers niet gespeeld.`:'De nummers zijn niet geladen.'};
@@ -53,7 +52,8 @@ load();
 const cats=()=>side==='A'?A:B;
 
 let ac;
-const beep=(f,len,v=.15,type='triangle')=>{if(!sound)return;try{ac=ac||new AudioContext();ac.resume();
+const beep=(f,len,v=.15,type='triangle')=>{if(!sound||tvKlinkt())return;   // the big screen makes its own sounds
+ try{ac=ac||new AudioContext();ac.resume();
  const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,n);
  g.gain.exponentialRampToValueAtTime(.001,n+len);o.connect(g).connect(ac.destination);o.start(n);o.stop(n+len)}catch(e){}};
 const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
@@ -65,51 +65,8 @@ const say=(h,p)=>{$('t').textContent=h;$('t').classList.toggle('long',h.length>1
 const btn=(x,dis=false)=>{$('go').textContent=x;$('go').disabled=dis};
 
 const cv=$('c'),g=cv.getContext('2d');let W=0,H=0;
-const mix=(a,b,k)=>a.map((v,i)=>Math.round(v+(b[i]-v)*k));
-const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
-const hash=(a,b)=>{const x=Math.sin(a*127.1+b*311.7)*43758.5;return x-Math.floor(x)};
 const seg=a=>Math.floor((((a%TAU)+TAU)%TAU)/(TAU/5));   // 0 = first clockwise from the top
-const P=(a,r)=>[Math.sin(a)*r,-Math.cos(a)*r];
-
-function draw(){
- if(!W)return;
- g.clearRect(0,0,W,H);g.save();g.translate(W/2,H/2);
- const R=Math.min(W-24,H-12)/2,rb=R*.44,sp=TAU/5,k=cats();
- for(let i=0;i<5;i++){
-  const on=win<0||win===i;
-  g.beginPath();g.moveTo(0,0);g.arc(0,0,R,i*sp-Math.PI/2,(i+1)*sp-Math.PI/2);g.closePath();
-  g.fillStyle=on?COL[i][1]:'#33253a';g.fill();g.strokeStyle=DARK;g.lineWidth=5;g.stroke();
- }
- // light beam, under the labels
- g.beginPath();g.moveTo(0,0);g.arc(0,0,R,ang-.09-Math.PI/2,ang+.09-Math.PI/2);g.closePath();
- g.fillStyle='rgba(255,255,255,.5)';g.fill();
- for(let i=0;i<5;i++){
-  const on=win<0||win===i;
-  const [x,y]=P((i+.5)*sp,R*.755),L=CAT[k[i]][1],fs=Math.max(13,R*.098);
-  g.fillStyle=on?DARK:COL[i][1];g.font='800 '+fs+'px Lexend,system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';
-  L.forEach((s,j)=>g.fillText(s,x,y+(j-(L.length-1)/2)*fs*1.12));
- }
- // foot
- g.beginPath();g.arc(0,0,rb*1.17,0,TAU);g.fillStyle='#120b14';g.fill();
- // pointer
- g.beginPath();g.moveTo(...P(ang,rb*1.36));g.lineTo(...P(ang-.17,rb*1.02));g.lineTo(...P(ang+.17,rb*1.02));g.closePath();
- g.fillStyle='#fff';g.fill();
- // mirrored ball from above
- g.beginPath();g.arc(0,0,rb,0,TAU);g.fillStyle='#4b4552';g.fill();
- const tint=lamp?rgb(lamp):[214,210,224],lo=mix(tint,[38,30,44],.72),n=8;
- for(let r=0;r<n;r++){
-  const f0=r/n*Math.PI/2,f1=(r+1)/n*Math.PI/2,r0=Math.sin(f0)*rb,r1=Math.sin(f1)*rb-.8,m=Math.max(6,Math.round(Math.sin((f0+f1)/2)*34)),fm=(f0+f1)/2;
-  for(let j=0;j<m;j++){
-   const a0=ang+j/m*TAU,a1=ang+(j+1)/m*TAU,am=(a0+a1)/2,gap=.7/Math.max(r1,1),h=hash(r,j);
-   const nx=Math.sin(fm)*Math.sin(am),ny=-Math.sin(fm)*Math.cos(am),nz=Math.cos(fm);
-   const l=Math.max(0,-.45*nx-.55*ny+.7*nz),glint=Math.pow(Math.max(0,Math.sin(am*3+h*TAU)),9)*.75;
-   const v=Math.min(1,l*l*.75+h*.16),c=mix(mix(lo,tint,v),[255,255,255],Math.min(1,glint+Math.pow(l,9)*.7));
-   g.beginPath();g.moveTo(...P(a0+gap,r0));g.lineTo(...P(a0+gap,r1));g.lineTo(...P(a1-gap,r1));g.lineTo(...P(a1-gap,r0));g.closePath();
-   g.fillStyle='rgb('+c+')';g.fill();
-  }
- }
- g.restore();
-}
+const draw=()=>tekenBal(g,W,H,{ang,win,lamp,lab:cats().map(k=>CAT[k][1])});
 const ro=new ResizeObserver(()=>{const b=cv.getBoundingClientRect(),q=Math.min(devicePixelRatio||1,2.5);W=b.width;H=b.height;cv.width=W*q;cv.height=H*q;g.setTransform(q,0,0,q,0,0);draw()});
 ro.observe($('stage'));document.fonts&&document.fonts.ready.then(draw);
 
@@ -118,13 +75,13 @@ function idle(){cancelAnimationFrame(raf);player.pause();alt();state='idle';win=
 function spin(dir=1,power=.5){
  if(state==='spin'||state==='timer'||state==='load')return;
  cancelAnimationFrame(raf);awake();player.pause();alt();if(!songs.length&&src==='list')load();
- state='spin';Km.K.R++;Km.bewaar();win=-1;lamp=null;pub();paint(BG,INK);say('De bal draait','Waar stopt het licht?');btn('Draait',true);
+ state='spin';Km.K.R++;Km.bewaar();win=-1;lamp=null;paint(BG,INK);say('De bal draait','Waar stopt het licht?');btn('Draait',true);
  // every category is equally likely; stay off the lines between them
  const u=new Uint32Array(2);crypto.getRandomValues(u);
  const pick=u[0]%5,end=(pick+.1+.8*u[1]/2**32)*TAU/5;
  const from=ang,turns=calm?0:Math.round(3+power*5);
  let delta=(((end-from)*dir)%TAU+TAU)%TAU+turns*TAU;
- const dur=calm?700:3200+power*2200,s=performance.now();let last=seg(ang);
+ const dur=calm?700:3200+power*2200,s=performance.now();draai={van:from,d:dir*delta,dur,s:(TV||Km).nu()};pub();let last=seg(ang);
  const f=now=>{const x=Math.min(1,Math.max(0,(now-s)/dur));ang=from+dir*delta*(1-Math.pow(1-x,3));
   const q=seg(ang);if(q!==last){last=q;beep(900,.03,.06)}
   if(x<1){draw();raf=requestAnimationFrame(f)}else land(pick)};
@@ -161,12 +118,11 @@ function answer(){
  const h={solo:grp?'Groep':'Solo',pre:y<2000?'Ja, voor 2000':'Nee, niet voor 2000',dec:'Jaren '+(d<2000?String(d).slice(2):d),title:t,name:a}[k]||String(y);
  lamp=COL[win][1];paint(lamp,DARK);
  say(h,(n?`Goed van ${y-n} tot en met ${y+n}. `:'')+`${t}, ${a} (${y})`);
- btn('Volgende beurt: draai');alt('Nog eens horen');draw();antw={h,p:`${t}, ${a} (${y})`};pub();
+ btn('Volgende beurt: draai');alt('Nog eens horen');draw();antw={h,p:`${t}, ${a} (${y})`,g:n?`Goed van ${y-n} tot en met ${y+n}. `:''};pub();
 }
 function timer(){
  state='timer';t0=Date.now();steps=[];awake();eind=Km.nu()+secs*1000;pub();
- // colour changes slow down; never faster than about 2.5 a second
- for(let t=0,i=win;t<secs;){steps.push([t,i%5]);t+=.4+1.9*Math.pow(t/secs,1.4);i++}
+ steps=balStappen(win,secs);
  shown='';btn('Stop timer');$('say').setAttribute('aria-live','off');say(String(secs),CAT[cats()[win]][0]);beep(880,.12);
  cancelAnimationFrame(raf);let cur=-1;
  const f=()=>{if(state!=='timer')return;const e=(Date.now()-t0)/1000;if(e>=secs)return done();
@@ -209,10 +165,10 @@ $('wipe').addEventListener('click',()=>{sure=!sure;if(sure){$('wipe').textConten
 $('src').value=src;$('src').addEventListener('change',e=>{src=e.target.value;save();idle()});
 $('secs').value=secs;$('snd').checked=sound;sync();
 $('secs').addEventListener('change',e=>{secs=+e.target.value;save();player.loop=secs>28;if(state==='result')ready()});
-$('snd').addEventListener('change',e=>{sound=e.target.checked;save();beep(660,.2)});
+$('snd').addEventListener('change',e=>{sound=e.target.checked;store('stil',!sound);save();beep(660,.2)});
 $('open').addEventListener('click',()=>{if(!busy()){count();sure=false;$('wipe').textContent=WIPE;$('d').showModal()}});
 // the link carries the side and the colours of side B, so every card matches this ball
-$('cards').addEventListener('click',()=>{Km.open();kaarten();const u=new URL('kaart/#'+(side==='B'?'B-'+B.join('-'):'A')+'-'+Km.r,location.href).href;
+$('cards').addEventListener('click',()=>{Km.open();kaarten();const u=kaartLink();
  $('klink').href=u;$('share').textContent='Deel de link';
  try{const q=qrcode(0,'M');q.addData(u);q.make();$('qr').innerHTML=q.createSvgTag({cellSize:4,margin:12,scalable:true})}catch(e){$('qr').textContent=''}
  $('k').showModal()});

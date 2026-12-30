@@ -35,10 +35,12 @@ section svg{width:clamp(104px,14vw,190px);height:auto}
 footer a{display:inline-block;padding:12px 4px;margin:-12px -4px}
 footer{padding:24px max(5vw,16px) 36px}
 @media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}section{min-height:0;padding-block:24px}.spel{min-height:0;padding-block:22px}.spel h2{font-size:28px}}
+#groot{margin-top:18px}#groot a{display:inline-flex;align-items:center;min-height:48px;border:2px solid;border-radius:26px;padding:0 20px;text-decoration:none;font-weight:600}#groot a:hover{background:var(--ink);color:var(--bg)}
+#g2{display:none!important}@media(min-width:900px) and (hover:hover){#g2{display:inline-flex!important}#g1:not(.aan){display:none!important}}
 </style>
 </head>
 <body>
-<div class="kop"><h1>Spelletjes aan tafel</h1><p>Samen spelen in dezelfde kamer, met je gsm. Geen account nodig.</p></div>
+<div class="kop"><h1>Spelletjes aan tafel</h1><p>Samen spelen in dezelfde kamer, met je gsm. Geen account nodig.</p><p id="groot"><a id="g1" href="scherm/">Speel op een groot scherm</a><a id="g2" href="tv/">Gebruik dit scherm als groot scherm</a></p></div>
 <main>
 <section style="--k:#ab8bf5"><div><div><h2>Muziek</h2><p>Hits uit de MNM1000 van 2026, zonder te zien welk nummer speelt.</p></div><svg viewBox="0 0 140 120" aria-hidden="true"><circle cx="70" cy="62" r="46" fill="#fff"/><g fill="none" stroke="#1c131f" stroke-width="3"><circle cx="70" cy="62" r="46"/><ellipse cx="70" cy="62" rx="20" ry="46"/><path d="M70 16v92M24 62h92M31 38h78M31 86h78"/></g><path d="M70 0v16" stroke="#1c131f" stroke-width="5"/><path d="M36 38h14v24H28zM88 62h20l-6 22H88z" fill="#ff6bae"/><path d="M52 62h18v24H54z" fill="#ffd23d"/></svg></div>
 <div class="kies"><a href="discobal/"><b>Bingo</b>Draai de discobal en vul je kaart. Met elk een gsm zie je ook de kaarten van de anderen.</a><a href="tijdlijn/"><b>Tijdlijn</b>Leg de nummers op volgorde van jaar. 2 tot 6 spelers of teams, op één gsm of elk op een eigen.</a></div></section>
@@ -51,5 +53,9 @@ footer{padding:24px max(5vw,16px) 36px}
 </main>
 <footer><p>Bezoeken worden geteld zonder cookies. Namen en antwoorden worden nooit bewaard.</p>Gemaakt door <a href="https://arnodece.com">Arno</a></footer>
 <script src="basis.js"></script>
+<script src="sync.js"></script>
+<script src="geluid.js"></script>
+<script src="scherm.js"></script>
+<script src="hub.js"></script>
 </body>
 </html>

@@ -13,7 +13,7 @@ const _link=(url,ev,cb)=>{       // EventSource that never gives up
   es=new EventSource(url);
   for(const n of ev)es.addEventListener(n,e=>{pauze=1500;const d=schoon(JSON.parse(e.data));cb.uur(d.now);cb[n](d)});
   es.onerror=()=>{cb.down();if(!es||es.readyState===2)later()}};
- const later=()=>{cb.down();clearTimeout(t);t=setTimeout(open,pauze+rnd(500));pauze=Math.min(20000,pauze*1.7)};
+ const later=()=>{cb.down();clearTimeout(t);t=setTimeout(open,pauze+rnd(500));pauze=Math.min(cb.max||20000,pauze*1.7)};
  addEventListener('online',()=>{pauze=1500;open()});
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(!es||es.readyState===2)){pauze=1500;open()}});
  open();return()=>{weg=true;clearTimeout(t);es&&es.close()};
@@ -26,22 +26,24 @@ function kamer(spel,cb={}){
  let K=load('kamer-'+spel,null);if(!K||!/^[A-Z]{8}$/.test(K.r)||Date.now()-K.t>12*36e5||Date.now()-(K.c||0)>24*36e5)K={c:Date.now(),h:{},r:letters(8),k:letters(24),t:0,R:0,aan:false};
  let off=0,s=null,z=[],bezig=false,vuil=false,aan=false;
  const H={K,r:K.r,up:false,gasten:{},nu:()=>Date.now()+off,bewaar(){K.t=Date.now();store('kamer-'+spel,K)},
-  set(x){s=x;if(aan)stuur()},bezet:()=>Object.entries(K.h).map(([i,x])=>[+i,merk(x.id)]),
+  // what the big screen may see: cb.tv turns the state into that, plus which players have their own phone
+  tv(){if(cb.tv&&typeof naarTv==='function'&&TV)naarTv(spel,{...cb.tv(s||{}),aan:Object.keys(K.h).map(Number).filter(i=>H.stoel(i))})},
+  set(x){s=x;if(aan)stuur();H.tv()},bezet:()=>Object.entries(K.h).map(([i,x])=>[+i,merk(x.id)]),
   // the first phone to choose a name keeps it; it comes free when that phone chooses another, stays away for 2 minutes, or is released here
   houdt:(id,i)=>K.h[i]?.id===id,los(i){const x=K.h[i];if(!x)return;delete K.h[i];const g=H.gasten[x.id];if(g)g.d={...g.d,stoel:null};stoelen()},
   vernieuw(){store('kamer-'+spel,null);location.reload()},open(){if(aan)return;aan=K.aan=true;H.bewaar();
    _link(`${SYNC}/r/${K.r}/host?k=${K.k}`,['hello','guest'],{voor:stuur,uur:n=>off=n-Date.now(),down:()=>net(false),
-    hello(d){H.gasten=d.g;net(true);stoelen();for(const i in d.g)cb.gast&&cb.gast(i,d.g[i])},guest(d){H.gasten[d.i]={d:d.d,on:d.on,q:d.q};stoelen();cb.gast&&cb.gast(d.i,H.gasten[d.i])}})},
+    hello(d){H.gasten=d.g;net(true);stoelen();for(const i in d.g)cb.gast&&cb.gast(i,d.g[i]);H.tv()},guest(d){H.gasten[d.i]={d:d.d,on:d.on,q:d.q};stoelen();cb.gast&&cb.gast(d.i,H.gasten[d.i]);H.tv()}})},
   lijst:()=>Object.values(H.gasten).filter(g=>g.on&&g.d),
   stoel(i){const g=K.h[i]&&H.gasten[K.h[i].id];return g&&g.on&&g.d?g:null}};
  const stoelen=()=>{const nu=Date.now();
   for(const i in K.h){const x=K.h[i],g=H.gasten[x.id];if(g&&g.on)x.t=nu;if((g&&g.d&&Number.isInteger(g.d.stoel)&&g.d.stoel!==+i)||nu-x.t>12e4)delete K.h[i]}
   for(const id in H.gasten){const g=H.gasten[id],i=g.d&&g.d.stoel;if(g.on&&Number.isInteger(i)&&i>=0&&i<20&&!K.h[i])K.h[i]={id,t:nu}}
   H.bewaar();if(s&&H.bezet().join()!==z.join())stuur()};setInterval(()=>{if(H.up)stoelen()},2e4);
- const net=u=>{const v=H.up;H.up=u;netTeken(u);if(v!==u&&cb.net)cb.net(u)};
+ const net=u=>{const v=H.up;H.up=u;if(!cb.stil)netTeken(u);if(v!==u&&cb.net)cb.net(u)};
  async function stuur(){if(bezig){vuil=true;return true}bezig=true;let ok=false;
   try{do{vuil=false;const r=await _post(K.r+'/state',{k:K.k,s:s&&typeof s==='object'?{...s,z:(z=H.bezet())}:s});ok=r.ok}while(vuil)}catch(e){}bezig=false;return ok}
- H.bewaar();if(K.aan)setTimeout(H.open);return H;
+ H.bewaar();if(K.aan||(spel!=='tv'&&typeof naarTv==='function'&&TV))setTimeout(H.open);return H;   // with a big screen, players join from the code shown there
 }
 // A phone that joins. cb.stand(state) on every change, cb.net(up). send() keeps only the last message.
 function meedoen(r,cb={}){
@@ -49,7 +51,7 @@ function meedoen(r,cb={}){
  let off=0,laatst;const J={up:false,s:null,merk:merk(id),bezet:i=>!!(J.s&&Array.isArray(J.s.z)&&J.s.z.some(([a,m])=>a===i&&m!==J.merk)),nu:()=>Date.now()+off,send(d){laatst=d;return _post(r+'/msg',{i:id,d}).then(x=>x.ok,()=>false)}};
  const net=u=>{const v=J.up;J.up=u;netTeken(u);if(v!==u&&cb.net)cb.net(u)};
  netTeken(false);
- _link(`${SYNC}/r/${r}/guest?i=${id}`,['state'],{uur:n=>off=n-Date.now(),down:()=>net(false),state(d){J.s=d.s;const nieuw=!J.up;net(true);if(nieuw&&laatst!==undefined)J.send(laatst);cb.stand&&cb.stand(d.s)}});
+ _link(`${SYNC}/r/${r}/guest?i=${id}`,['state'],{max:cb.max,uur:n=>off=n-Date.now(),down:()=>net(false),state(d){J.s=d.s;const nieuw=!J.up;net(true);if(nieuw&&laatst!==undefined)J.send(laatst);cb.stand&&cb.stand(d.s)}});
  return J;
 }
 // host: a screen with the QR code and who has joined

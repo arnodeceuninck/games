@@ -2,7 +2,8 @@
 let n=load('mee-n',6),names=loadNames(),goal=8,S=load('meelopers',null),vraag,mee,uniek,scherm='',mijn='';
 if(!Number.isInteger(n)||n<4||n>12)n=6;
 if(!(S&&Array.isArray(S.score)&&S.score.length>3&&S.score.length<13&&S.score.every(Number.isInteger)&&S.goal>0))S=null;
-const H=kamer('meelopers',{gast:()=>ververs(),net:()=>ververs()});
+const link=()=>new URL('bordje/#'+H.r+'-'+N(),location.href).href;
+const H=kamer('meelopers',{tv:x=>({...x,j:link(),vraag:x.f==='lobby'||!vraag?null:vraag,klaar:x.f==='vraag'&&S?lijst().map((_,k)=>k).filter(k=>antw(k)):[]}),gast:()=>ververs(),net:()=>ververs()});
 verseKamer(H,'mee-gezien',meeVraag,15,VRAGEN.length);
 const N=()=>S?S.score.length:n,ruw=k=>(names[k]||'').trim()||'Speler '+(k+1),nm=k=>esc(ruw(k)),lijst=()=>[...Array(N()).keys()].map(ruw),keep=()=>store('meelopers',S);
 const pub=(f,x={})=>H.set({f,R:H.K.R,n:N(),names:lijst(),score:S?S.score:[],schaap:S?S.schaap:null,...x});
@@ -15,7 +16,7 @@ function ververs(){
   const f=$('#eig'),x=eigen();if(f){f.hidden=x===undefined;if(x!==undefined)$('#eigl').textContent='Antwoord van '+ruw(x)}}
 }
 function setup(){
- scherm='';flood();
+ scherm='';flood();pub('lobby');
  screen_(`<h1>Meelopers</h1><p>Schrijf hetzelfde antwoord als de meerderheid.</p>${uitleg('mee',['Iedereen schrijft in het geheim een antwoord op dezelfde vraag.','Hoor je bij de grootste groep, dan krijg je een schaap.','Heeft precies één speler een uniek antwoord, dan wordt die het zwarte schaap. Daarmee kun je niet winnen, tot iemand anders het wordt.'])}
  ${step('n','Spelers',n)}${nameInputs(n,names)}${step('goal','Schapen om te winnen',goal)}
  <div class="onder">${S?'<button class="alt" id="cont">Ga verder met het vorige spel</button>':''}<button class="big" id="go">Start</button></div>`,{
@@ -23,7 +24,7 @@ function setup(){
  '#cont':()=>{readNames(names);vragen()},'#go':()=>{readNames(names);S={score:Array(n).fill(0),schaap:null,goal};keep();bordje()}});
 }
 function bordje(){
- pub('lobby');scherm='koppel';koppel(H,new URL('bordje/#'+H.r+'-'+N(),location.href).href,'Scan de code voor een schrijfbordje op je eigen gsm. De antwoorden komen dan vanzelf hier binnen. Pen en papier kan ook.',vragen,lijst());$('#ok').textContent='Eerste vraag';
+ pub('lobby');scherm='koppel';koppel(H,link(),'Scan de code voor een schrijfbordje op je eigen gsm. De antwoorden komen dan vanzelf hier binnen. Pen en papier kan ook.',vragen,lijst());$('#ok').textContent='Eerste vraag';
 }
 function vragen(){
  scherm='vraag';awake();mijn='';vraag=meeVraag(H.r,H.K.R);gezien('mee-gezien',vraag);pub('vraag');
@@ -36,7 +37,7 @@ function raadKudde(){
  const e=l.filter(x=>x.length===1),alle=Object.values(g).flat().length===N();if(alle&&e.length===1)uniek=e[0][0];
 }
 function tel(){
- scherm='tel';const A=lijst().map((_,k)=>antw(k));pub('toon',{A});
+ scherm='tel';const A=lijst().map((_,k)=>antw(k));pub('toon',{A});fx('onthul');
  screen_(`<p>${esc(vraag)}</p><h1>Wie hoort bij de kudde?</h1><p>${A.some(Boolean)?'Dit is een voorstel. Pas aan als twee antwoorden hetzelfde betekenen.':'Is er een gelijke stand tussen de grootste groepen? Dan krijgt niemand een schaap.'}</p>
  <div>${S.score.map((_,k)=>`<div class="rij"><span>${nm(k)}${A[k]?`<br><b>${esc(A[k])}</b>`:''}</span><button type="button" data-m="${k}" aria-label="${nm(k)} hoort bij de kudde">Kudde</button><button type="button" data-z="${k}" aria-label="${nm(k)} is het zwarte schaap">Enige</button></div>`).join('')}</div>
  <p>Duid “Enige” alleen aan als precies één speler een uniek antwoord heeft.</p><div class="onder"><button class="big" id="ok">Bewaar de punten</button></div>`,{
@@ -47,7 +48,7 @@ const sync=()=>{document.querySelectorAll('[data-m]').forEach(b=>b.setAttribute(
 function bewaar(){
  scherm='';const oud={score:[...S.score],schaap:S.schaap,goal:S.goal};mee.forEach(k=>S.score[k]++);if(uniek!==null)S.schaap=uniek;
  const top=Math.max(...S.score.map((s,k)=>k===S.schaap?-1:s)),w=S.score.flatMap((s,k)=>s===top&&k!==S.schaap?[k]:[]),win=top>=S.goal&&w.length===1;
- const h=win?nm(w[0])+' wint!':'Tussenstand',t=stand();pub('stand',{mee:[...mee],win:win?w[0]:null});H.K.R++;H.bewaar();buzz(win?[100,60,100,60,300]:30);if(win){flood('#4fd07f');S=null}keep();
+ const h=win?nm(w[0])+' wint!':'Tussenstand',t=stand();pub('stand',{mee:[...mee],win:win?w[0]:null});H.K.R++;H.bewaar();buzz(win?[100,60,100,60,300]:30);fx(win?'win':'goed');if(win){flood('#4fd07f');S=null}keep();
  screen_(`<h1>${h}</h1>${!win&&top>=S.goal?'<p>Gelijke stand aan de top, dus nog een vraag.</p>':''}${t}<div class="onder"><button class="link" id="undo">Punten aanpassen</button><button class="big" id="v">${win?'Nieuw spel':'Volgende vraag'}</button></div>`,{'#v':win?setup:vragen,'#undo':()=>{const m=mee,u=uniek;S=oud;H.K.R--;H.bewaar();keep();flood();mee=m;uniek=u;tel()}});
 }
 setup();

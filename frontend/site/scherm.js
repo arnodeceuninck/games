@@ -1,0 +1,32 @@
+// Optional big screen (tv/ on a laptop, TV or Chromecast). The phone that runs the game sends it what everybody may see.
+// Music and sounds play there as long as that screen is connected and has its sound on; otherwise on this phone.
+const TV=(()=>{const k=load('kamer-tv',null);if(!(k&&k.aan))return null;const H=kamer('tv',{stil:true,gast:()=>_tvGast(),net:()=>_tvGast()});return H.K.aan?H:null})();
+const schermen=()=>TV&&TV.up?TV.lijst().filter(g=>g.d.tv):[],tvKlinkt=()=>schermen().some(g=>g.d.geluid);
+let _st={spel:'',f:'wacht'},_vorig='';if(TV)TV.set(_st);const _duw=()=>{if(!TV)return;const j=JSON.stringify(_st);if(j!==_vorig){_vorig=j;TV.set({..._st})}};
+const naarTv=(spel,x)=>{if(TV){_st={...x,spel,m:_st.m,x:_st.x};_duw()}};
+// a moment in the game: a sound, and confetti for a winner
+const fx=n=>{if(TV){_st.x=[Date.now(),n,stilte()?1:0];_duw()}if(!tvKlinkt())klank(n);if(n==='win')feest()};
+// works like new Audio(), but plays on the big screen when that has its sound on
+class Speler extends EventTarget{
+ constructor(){super();this.a=new Audio();this.n=0;this.op=this.bezig=this.ack=this.stuk=this.vers=false;this._s='';this._l='';Speler.een=this;for(const e of['playing','error'])this.a.addEventListener(e,()=>{if(!this.op)this.dispatchEvent(new Event(e))})}
+ set preload(v){this.a.preload=v}
+ get loop(){return this.a.loop}set loop(v){this.a.loop=v}
+ get src(){return this._s}set src(u){this._s=u;this.vers=true;this.ack=this.stuk=false;if(!tvKlinkt()){this.op=false;this.a.src=this._l=u}}
+ get paused(){return this.op?!this.bezig:this.a.paused}
+ get currentTime(){return this.op?+this.ack:this.a.currentTime}set currentTime(v){if(this.op)this.vers=true;else this.a.currentTime=v}
+ get error(){return this.op?this.stuk||null:this.a.error}
+ play(){
+  if(!tvKlinkt()||this._s.startsWith('data:')){this._stop();this.op=false;if(this._l!==this._s)this.a.src=this._l=this._s;return this.a.play()}
+  this.a.pause();this.op=this.bezig=true;if(this.vers||!this.n){this.n=Date.now();this.vers=this.ack=this.stuk=false}
+  _st.m={n:this.n,src:this._s,loop:this.loop,aan:1};_duw();return this.ack?Promise.resolve():new Promise((ok,no)=>{this.ok=ok;this.no=no})}
+ _stop(){if(this.bezig){this.bezig=false;_st.m={..._st.m,aan:0};_duw();if(this.no&&!this.ack)this.no(new DOMException('','AbortError'))}}
+ pause(){this.a.pause();this._stop()}
+ hoor(d){if(!this.op||d.m!==this.n)return;if(d.s==='speelt'&&!this.ack){this.ack=true;this.ok&&this.ok();this.dispatchEvent(new Event('playing'))}else if(d.s==='fout'&&!this.stuk&&!this.ack){this.stuk=true;this.no&&this.no(new Error('fout'));this.dispatchEvent(new Event('error'))}}
+}
+let _had=0;   // 0: no screen, 1: connected, 2: with sound
+function _tvGast(){const l=schermen();for(const g of l)if(Speler.een)Speler.een.hoor(g.d);const e=document.getElementById('tvk');if(e){e.classList.toggle('aan',l.length>0);e.setAttribute('aria-label',l.length?'Groot scherm verbonden':'Groot scherm niet verbonden')}
+ const n=l.length?1+tvKlinkt():0;if(n!==_had){_had=n;dispatchEvent(new Event(n?'schermerbij':'schermweg'))}}
+// sound switch and screen sign in the header of a game
+{const h=document.querySelector('.app>header');if(h){const d=document.createElement('div'),p=new URL('scherm/',document.currentScript.src).href;d.className='knopjes';
+ d.innerHTML=`${TV?`<a id="tvk" href="${esc(p)}" aria-label="Groot scherm niet verbonden"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8"/></svg></a>`:''}<button type="button" id="stil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="g" d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="s" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>`;h.append(d);
+ const b=d.querySelector('#stil'),t=()=>{const s=stilte();b.classList.toggle('uit',s);b.setAttribute('aria-label',s?'Geluidseffecten aanzetten':'Geluidseffecten uitzetten')};b.addEventListener('click',()=>{store('stil',!stilte());t();klank('plop')});t()}}

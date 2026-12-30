@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Groot scherm</title>
+<meta name="description" content="Het grote scherm voor de spelletjes. Scan de code met je gsm.">
+<meta name="theme-color" content="#1c131f">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="../icoon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="../basis.css">
+<link rel="stylesheet" href="../discobal/mini.css">
+<link rel="stylesheet" href="tv.css">
+</head>
+<body>
+<div class="tv">
+<header><b id="naam"></b><span id="lijn" role="status"></span><div id="knop"><button id="geluid" type="button">Geluid aan</button><button id="vol" type="button">Volledig scherm</button></div></header>
+<main aria-live="polite"></main>
+<section id="bal" hidden><canvas id="c" role="img" aria-label="Discobal"></canvas><div id="balt"></div></section>
+<aside id="mee" hidden><div class="qr" id="mq"></div><span>Doe mee</span></aside>
+</div>
+<script src="../basis.js"></script>
+<script src="../sync.js"></script>
+<script src="../geluid.js"></script>
+<script src="../confetti.js"></script>
+<script src="../discobal/qrcode.js"></script>
+<script src="../discobal/bal.js"></script>
+<script src="../discobal/mini.js"></script>
+<script src="../tijdlijn/lijn.js"></script>
+<script src="spel.js"></script>
+</body>
+</html>

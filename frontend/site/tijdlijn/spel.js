@@ -12,7 +12,8 @@ const S=()=>{const g=G||S0;return {f:fase,p,names:lijst(),goal:g?g.goal:goal,t:g
 const pub=f=>{if(f){fase=f;p++;akk.clear();if(f!=='antw')u=null}H.set(S());teken()};
 const teken=()=>{const e=$('#eg');if(!e||!G)return;const l=lijst(),w=k=>H.stoel(k);
  e.textContent=fase==='twijfel'?(akk.size?'Akkoord: '+[...akk].map(k=>l[k]).join(', '):''):fase==='mis'?(claim&&w(claim.k)?l[claim.k]+' kan op de eigen gsm kiezen.':''):w(G.t)?l[G.t]+' kan op de eigen gsm kiezen.':''};
-const H=kamer('tijdlijn',{gast:bericht,net(){wieDoetMee(H,lijst());teken()}});
+const spelerLink=()=>new URL('speler/#'+H.r,location.href).href;
+const H=kamer('tijdlijn',{tv:x=>({...x,j:spelerLink()}),gast:bericht,net(){wieDoetMee(H,lijst());teken()}});
 function bericht(i,g){
  wieDoetMee(H,lijst());teken();const d=g.d,k=d&&d.stoel;
  if(!d||d.p!==p||!G||!Number.isInteger(k)||k<0||k>=n||!H.houdt(i,k))return;
@@ -25,7 +26,7 @@ function bericht(i,g){
  else if(d.a==='niet'&&fase==='mis'&&claim.k===k){claim=null;doubt()}
 }
 const keep=()=>store('tijdlijn',G);
-const player=new Audio();player.loop=true;
+const player=new Speler();player.loop=true;
 player.addEventListener('playing',()=>{if('mediaSession'in navigator&&self.MediaMetadata)navigator.mediaSession.metadata=new MediaMetadata({title:'Geheim nummer',artist:'Tijdlijn'})});
 const keepNames=()=>{document.querySelectorAll('.names input').forEach((e,k)=>names[k]=e.value.slice(0,20));store('namen',names)};
 // a tap on this phone lets it start music later, when a player asks for it from another phone
@@ -41,7 +42,7 @@ function setup(){
  <div class="onder">${G?'<button class="alt" id="cont">Ga verder met het vorige spel</button>':''}<button class="big" id="go">Start</button></div>`,{
  '[data-step]':(e,b)=>{keepNames();const d=+b.dataset.d,s=b.dataset.step;if(s==='n'){n=Math.max(2,Math.min(6,n+d));store('tijdlijn-n',n)}else goal=Math.max(3,Math.min(20,goal+d));setup();$(`[data-step="${s}"][data-d="${d}"]`).focus()},
  '#cont':()=>{keepNames();ontgrendel();n=G.lines.length;turn()},
- '#kop':()=>{keepNames();pub('lobby');koppel(H,new URL('speler/#'+H.r,location.href).href,'Wie scant, legt de nummers op zijn eigen gsm en ziet de tijdlijn van iedereen. De muziek speelt op deze gsm. Wie op deze gsm speelt, hoeft niet te scannen.',setup,lijst())},
+ '#kop':()=>{keepNames();pub('lobby');koppel(H,spelerLink(),'Wie scant, legt de nummers op zijn eigen gsm en ziet de tijdlijn van iedereen. De muziek speelt op deze gsm. Wie op deze gsm speelt, hoeft niet te scannen.',setup,lijst())},
  '#go':()=>{keepNames();ontgrendel();G={lines:Array.from({length:n},()=>[]),t:0,goal};G.lines.forEach(l=>{const a=draw();l.push(a[0]);const b=draw(s=>s[3]!==a[3]);l.push(b[0]);l.sort((x,y)=>by[x][3]-by[y][3])});keep();turn()}});
 }
 const right=i=>{const l=G.lines[G.t],y=song[3];return (i===0||by[l[i-1]][3]<=y)&&(i===l.length||by[l[i]][3]>=y)};
@@ -65,18 +66,18 @@ function doubt(){
  screen_(`<h1>${nm(k)} zegt: ${label(l,placed).toLowerCase()}</h1><p>Niet akkoord? Roep “Mis!”. Wie eerst roept, tikt op zijn naam en kiest een andere plek.</p><p id="eg"></p>
  <div class="mis">${G.lines.map((_,j)=>j===k?'':`<button type="button" data-w="${j}" style="--k:${kl(j)}">Mis! ${nm(j)}</button>`).join('')}</div><button class="link" id="pl">Pauzeer of speel</button>
  <div class="onder"><button class="big" id="r" style="background:${kl(k)}">Toon het antwoord</button><button class="link" id="b">Toch een andere plek kiezen</button></div>`,{
- '[data-w]':(e,b)=>{claim={k:+b.dataset.w};other()},'#pl':toggle,'#r':reveal,'#b':()=>{placed=null;choose()}});pub('twijfel');
+ '[data-w]':(e,b)=>{claim={k:+b.dataset.w};other()},'#pl':toggle,'#r':reveal,'#b':()=>{placed=null;choose()}});pub('twijfel');fx('land');
 }
 function other(){
  pick=null;const k=claim.k;
  screen_(`<h1>${nm(k)} roept “Mis!”</h1><p id="m">Waar hoort het nummer dan wel?</p><p id="eg"></p><button class="link" id="pl">Pauzeer of speel</button>${lijnVan(S(),G.t,true)}
- <div class="onder"><button class="big" id="ok" style="background:${kl(k)}" disabled>Kies eerst een plek</button><button class="link" id="b">Toch niet</button></div>`,{'#pl':toggle,'[data-g]':sel,'#ok':()=>{claim.g=pick;reveal()},'#b':()=>{claim=null;doubt()}});pub('mis');
+ <div class="onder"><button class="big" id="ok" style="background:${kl(k)}" disabled>Kies eerst een plek</button><button class="link" id="b">Toch niet</button></div>`,{'#pl':toggle,'[data-g]':sel,'#ok':()=>{claim.g=pick;reveal()},'#b':()=>{claim=null;doubt()}});pub('mis');fx('mis');
 }
 function reveal(){
  const k=G.t,ok=right(placed),steal=!ok&&claim&&right(claim.g),w=ok?k:steal?claim.k:-1;
  if(w>=0){const l=G.lines[w];let i=ok?placed:l.findIndex(x=>by[x][3]>song[3]);if(i<0)i=l.length;l.splice(i,0,song[0])}
  const won=w>=0&&G.lines[w].length>=G.goal;G.t=(k+1)%G.lines.length;u={k,id:song[0],w,ok,c:!!claim,won};S0=G;if(won)G=null;keep();placed=null;pub('antw');
- flood(w>=0?kl(w):'#fbf3f7');buzz(won?[100,60,100,60,300]:w>=0?60:[150,80,150]);
+ flood(w>=0?kl(w):'#fbf3f7');buzz(won?[100,60,100,60,300]:w>=0?60:[150,80,150]);fx(won?'win':w>=0?'goed':'fout');
  screen_(`${uitslag(S())}${won?'':`<p>${nm(G.t)} is aan de beurt.</p>`}${standen(S())}
  <button class="link push" id="pl">Pauzeer of speel</button><button class="big" id="v">${won?'Nieuw spel':'Volgende beurt'}</button>`,{'#pl':toggle,'#v':won?setup:turn});
 }

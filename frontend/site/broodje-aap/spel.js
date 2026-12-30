@@ -3,7 +3,7 @@ let n=load('aap-n',5),names=loadNames(),ronden=1,score,start=0,Z,i,weg,L,scherm=
 if(!(G&&Array.isArray(G.score)&&G.score.length>3&&G.score.length<11&&G.score.every(Number.isInteger)&&G.ronden>0&&Number.isInteger(G.start)))G=null;
 const keep=v=>store('aap-spel',G=v?{score:[...score],ronden,start,gedaan:H.K.R-start}:null);
 if(!Number.isInteger(n)||n<4||n>10)n=5;
-const H=kamer('aap',{gast(){if(scherm==='koppel')wieDoetMee(H,lijst());if(scherm==='wacht')wacht()},net(){if(scherm==='koppel')wieDoetMee(H,lijst());if(scherm==='wacht'&&!H.up)verdeel()}});
+const H=kamer('aap',{tv:x=>({...x,j:url(),...(x.f==='lobby'||!Z?{}:{rader:Z.rader,P:Z.P,wacht:x.f==='kijk'?Z.P.filter(k=>!keek(k)):[]}),...(x.f==='raad'||x.f==='einde'?{q:Z.q[0]}:{}),...(x.f==='einde'?{antw:Z.q[1],waar:Z.waar}:{})}),gast(){if(scherm==='koppel')wieDoetMee(H,lijst());if(scherm==='wacht')wacht()},net(){if(scherm==='koppel')wieDoetMee(H,lijst());if(scherm==='wacht'&&!H.up)verdeel()}});
 verseKamer(H,'aap-gezien',(r,k)=>aapVraag(r,k)[0],10,VRAGEN.length);
 const ruw=k=>(names[k]||'').trim()||'Speler '+(k+1),nm=k=>esc(ruw(k)),lijst=()=>[...Array(n).keys()].map(ruw);
 const pub=(f,x={})=>H.set({f,R:H.K.R,n,names:lijst(),...x});
@@ -37,12 +37,12 @@ function raad(){
  screen_(`<h1 class="vraag">${esc(Z.q[0])}</h1><p>${nm(Z.rader)}, lees dit voor. Iedereen geeft een antwoord. Tik daarna op wie liegt.</p>
  <div class="wie">${Z.P.map(k=>`<button type="button" data-k="${k}" ${weg.includes(k)?'disabled':''} aria-pressed="${k===kies}">${nm(k)}${weg.includes(k)?'<small>Verzonnen</small>':''}</button>`).join('')}</div>
  <div class="onder">${weg.length?`<button class="alt" id="stop">Stop en pak ${weg.length} ${weg.length===1?'punt':'punten'}</button>`:''}<button class="big" id="ok" ${kies===null?'disabled':''}>${kies===null?'Tik op een naam':nm(kies)+' liegt!'}</button></div>`,{
- '[data-k]':(e,b)=>{kies=+b.dataset.k;raad();$(`[data-k="${kies}"]`).focus({preventScroll:true})},'#ok':()=>{const k=kies;kies=null;if(k===Z.waar)einde(true);else{weg.push(k);buzz(40);if(weg.length===Z.P.length-1)einde(false,true);else raad()}},'#stop':()=>einde(false)});
+ '[data-k]':(e,b)=>{kies=+b.dataset.k;raad();$(`[data-k="${kies}"]`).focus({preventScroll:true})},'#ok':()=>{const k=kies;kies=null;if(k===Z.waar)einde(true);else{weg.push(k);buzz(40);if(weg.length<Z.P.length-1)fx('goed');if(weg.length===Z.P.length-1)einde(false,true);else raad()}},'#stop':()=>einde(false)});
 }
 function einde(mis,alles){
  scherm='';const r=Z.rader,w8=Z.waar,over=Z.P.filter(k=>k!==w8&&!weg.includes(k)),p=mis?0:weg.length+(alles?1:0);
  score[r]+=p;over.forEach(k=>score[k]++);if(mis)score[w8]+=over.length;
- pub('einde',{score,weg});H.K.R++;H.bewaar();const klaar=H.K.R-start>=n*ronden;keep(!klaar);flood(mis?'#ff6bae':'#4fd07f');buzz(mis?[250,80,250]:80);
+ pub('einde',{score,weg,mis:!!mis,klaar:H.K.R+1-start>=n*ronden});fx(H.K.R+1-start>=n*ronden?'win':mis?'fout':'onthul');H.K.R++;H.bewaar();const klaar=H.K.R-start>=n*ronden;keep(!klaar);flood(mis?'#ff6bae':'#4fd07f');buzz(mis?[250,80,250]:80);
  const top=Math.max(...score),w=score.flatMap((s,k)=>s===top?[nm(k)]:[]);
  screen_(`<p>${esc(Z.q[0])}</p><h1>${esc(Z.q[1])}</h1><p>${nm(w8)} zei de waarheid.</p>
  <p><b>${mis?`Mis! ${nm(r)} krijgt niets. ${nm(w8)} krijgt ${over.length} ${over.length===1?'punt':'punten'}.`:`${nm(r)} krijgt ${p} ${p===1?'punt':'punten'}${alles?', met een bonus voor alle leugenaars':''}.`}</b>${over.length?' Elke leugenaar die niet betrapt werd, krijgt 1 punt.':''}</p>
