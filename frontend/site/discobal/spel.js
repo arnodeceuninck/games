@@ -167,7 +167,8 @@ $('src').value=src;$('src').addEventListener('change',e=>{src=e.target.value;sav
 $('secs').value=secs;$('snd').checked=sound;sync();
 $('secs').addEventListener('change',e=>{secs=+e.target.value;save();player.loop=secs>28;if(state==='result')ready()});
 $('snd').addEventListener('change',e=>{sound=e.target.checked;store('stil',!sound);save();beep(660,.2)});
-$('open').addEventListener('click',()=>{if(!busy()){count();sure=false;$('wipe').textContent=WIPE;$('d').showModal()}});
+$('tvlos').addEventListener('click',()=>loskoppelen());
+$('open').addEventListener('click',()=>{if(!busy()){$('tvs').hidden=!TV;$('tvs').firstElementChild.textContent=schermen().length?'Verbonden met '+schermNaam():'Het grote scherm antwoordt niet';count();sure=false;$('wipe').textContent=WIPE;$('d').showModal()}});
 // the link carries the side and the colours of side B, so every card matches this ball
 $('cards').addEventListener('click',()=>{Km.open();kaarten();const u=kaartLink();
  $('klink').href=u;$('share').textContent='Deel de link';

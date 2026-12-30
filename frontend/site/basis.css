@@ -56,3 +56,6 @@ main h1:focus{outline:none}
 .app>header>#net{margin-left:auto;margin-right:6px}
 /* a laptop as the phone that runs the game: larger, readable from across the table */
 @media(min-width:900px) and (min-height:600px){.app{max-width:820px;padding-top:24px;font-size:21px}main{gap:20px}.app .big{min-height:72px;font-size:25px}.app button,.app input{font-size:max(1em,19px)}.app .names input{height:60px;font-size:21px}.qr{width:min(340px,46vh)}.app .link{font-size:19px}}
+#tvk{text-decoration:none;opacity:1}#tvk span{display:none;font-size:16px;white-space:nowrap}@media(min-width:900px){.knopjes #tvk{width:auto;display:flex;align-items:center;gap:8px;padding:0 10px}#tvk span{display:inline}}
+/* session status on the start page and the screen page */
+.sessie{display:grid;gap:14px;border:2px solid;border-radius:24px;padding:18px 20px;max-width:620px;margin-top:20px}.sessie b{display:flex;align-items:center;gap:10px;font-size:20px;line-height:1.2}.sessie b::before{content:"";flex:none;width:14px;height:14px;border-radius:50%;background:#ffd23d}.sessie.aan b::before{background:#4fd07f}.sessie p{margin:0!important}.sessie>div{display:flex;flex-wrap:wrap;gap:10px}.sessie button,.sessie a{min-height:48px;display:inline-flex;align-items:center;border:2px solid;border-radius:26px;padding:0 18px;background:none;color:inherit;font-weight:600;text-decoration:none}

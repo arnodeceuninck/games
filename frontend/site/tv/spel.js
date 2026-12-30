@@ -11,8 +11,9 @@ function wachten(){
 function begin(){
  if(J){location.replace('./');return}
  J=meedoen(r,{max:2500,stand:s=>{if(s&&s.f==='wacht'){player.pause();cur='';if(S)return;s={spel:'',f:'kies'}}S=s&&typeof s==='object'?s:null;teken()}   // 'wacht': the phone is opening another page
- ,net:up=>{$('#lijn').textContent=S&&!up?'Even geen verbinding':'';if(up)meld()}});teken();
+ ,net:up=>{up_=up;lijn();if(up)meld()}});teken();
 }
+let up_=false;const lijn=()=>{$('#lijn').textContent=!S?'':up_?'Bediend met een gsm of laptop':'Even geen verbinding'};
 const cast=/CrKey/.test(navigator.userAgent);let reden='';const meld=(x={})=>{if(J)J.send({tv:1,geluid,cast,w:reden,...x})};
 const qrs=(id,u)=>{const e=$(id);if(e&&u&&e.dataset.u!==u){e.dataset.u=u;qr(e,u)}};
 // ---- one scene per game and moment; the same scene updates in place
@@ -89,8 +90,8 @@ function bingo(){
 // ---- drawing
 function teken(){
  document.body.style.background='';
- if(!S||S.f==='weg'){
-  if(S){store('tv-r',null);location.replace('./');return}
+ lijn();if(!S||S.f==='weg'){
+  if(S){store('tv-r',null);if(cast){try{window.cast.framework.CastReceiverContext.getInstance().stop()}catch(e){}setTimeout(()=>location.replace('./'),3000);return}location.replace('./');return}
   $('#naam').textContent=NAAM[''];$('#mee').hidden=true;document.body.classList.remove('mee');knoppen();if(scene!=='start'){toon('start',`<div class="lobby"><div><h1>Speel op dit scherm</h1><p>Scan de code met je gsm. Die gsm wordt de afstandsbediening. De anderen doen straks mee met hun eigen gsm.</p></div><div class="scan"><div class="qr" id="q"></div>Scan om te beginnen</div></div>`);qrs('#q',new URL('scherm/#'+r,GEEN).href)}return}
  $('#naam').textContent=NAAM[S.spel]||'';S.m2=S.spel==='discobal'?kaarten2():[];muziek();
  const aan=arr(S.aan);if(S.f==='lobby'&&aan.some(k=>!oudAan.includes(k))&&geluid)klank('plop');oudAan=aan;
@@ -115,9 +116,11 @@ function muziek(){
  player.play().catch(e=>{if(e.name==='AbortError')return;reden=e.name;if(e.name==='NotAllowedError'){geluid=false;knoppen()}meld({m:cur,s:'fout'})});
 }
 // ---- sound and full screen need one click on a laptop; a Chromecast allows sound by itself
-const knoppen=()=>{const v=$('#vol'),a=$('#geluid');a.hidden=geluid||cast;a.classList.toggle('eerst',!geluid);v.hidden=!document.fullscreenEnabled||!!document.fullscreenElement||cast};
+const knoppen=()=>{const v=$('#vol'),a=$('#geluid');a.hidden=geluid||cast;$('#stop').hidden=cast;$('#cc').hidden=cast||!!S;a.classList.toggle('eerst',!geluid);v.hidden=!document.fullscreenEnabled||!!document.fullscreenElement||cast};
 const aanzetten=()=>{const x=_ctx();if(!x)return;x.resume().then(()=>{if(!geluid&&x.state==='running'){geluid=true;klank('plop');meld();knoppen();if(S)muziek()}}).catch(()=>{});awake()};
-$('#geluid').addEventListener('click',aanzetten);$('#vol').addEventListener('click',()=>{aanzetten();document.documentElement.requestFullscreen().catch(()=>{})});
+$('#geluid').addEventListener('click',aanzetten);
+// leave: the remote hears that this screen is gone
+$('#stop').addEventListener('click',()=>{store('tv-r',null);J.send({tv:0});setTimeout(()=>location.replace('../'),250)});$('#vol').addEventListener('click',()=>{aanzetten();document.documentElement.requestFullscreen().catch(()=>{})});
 document.addEventListener('fullscreenchange',knoppen);addEventListener('keydown',e=>{if(e.key==='f'&&document.fullscreenEnabled)document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{});aanzetten()});addEventListener('pointerdown',aanzetten);
 let rust;const wakker=()=>{document.body.classList.remove('rust');clearTimeout(rust);rust=setTimeout(()=>document.body.classList.add('rust'),3500)};addEventListener('pointermove',wakker);wakker();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)awake()});

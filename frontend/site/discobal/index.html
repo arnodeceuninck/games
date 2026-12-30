@@ -76,6 +76,7 @@ dialog input{width:26px;height:26px;accent-color:#ff5fa8}
 #qr{background:#fff;border-radius:14px;padding:4px;width:min(260px,100%);margin:14px auto}
 #qr svg{display:block;width:100%;height:auto}
 #klink{display:block;text-align:center;color:inherit;padding:10px 0;text-underline-offset:4px}
+#tvs{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid #8b7a90;padding-top:12px}#tvs[hidden]{display:none}#tvlos{border:1px solid #8b7a90;border-radius:24px;background:none;padding:0 16px}
 #wipe,#share,#knc{margin-top:8px;width:100%;border:1px solid #8b7a90;border-radius:24px;background:none}
 #close,#kclose,#aclose{width:100%;margin-top:16px;border:0;border-radius:24px;background:#fbf3f7;color:#1c131f;font-weight:600;min-height:48px}
 </style>
@@ -98,6 +99,7 @@ dialog input{width:26px;height:26px;accent-color:#ff5fa8}
   <label>Muziek <select id="src"><option value="list">MNM1000</option><option value="cards">Eigen kaartjes</option></select></label>
   <label id="kaartl" hidden>Mijn kaart op deze gsm <input id="kaarto" type="checkbox"></label>
   <label>Geluidseffecten <input id="snd" type="checkbox"></label>
+  <p id="tvs" hidden><span></span> <button id="tvlos" type="button">Loskoppelen</button></p>
   <p id="left"></p>
   <button id="wipe" type="button">Alle nummers weer laten meedoen</button>
   <p>Kleuren op kant B. Kloppen ze niet met je bord, pas ze dan hier aan.</p>
