@@ -49,6 +49,9 @@ h1.long{font-size:clamp(24px,6.4vw,36px)}
 canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
 #go{margin:6px auto calc(14px + env(safe-area-inset-bottom,0px));width:min(420px,calc(100% - 32px));flex:none;min-height:60px;border:0;border-radius:30px;background:var(--ink);color:var(--bg);font-weight:800;font-size:20px}
 #go:disabled{opacity:.45}
+#mijn{flex:1;min-height:0;width:min(560px,100%);margin:8px auto 4px;border:0;border-radius:22px;background:#1c131f}#mijn[hidden]{display:none}#kaartl[hidden]{display:none}
+#extra{flex:none;display:grid;justify-items:center}.metkaart #extra{display:flex;justify-content:center;align-items:center;gap:14px;padding:0 16px}.metkaart #extra button{margin:0;font-size:15px}
+.metkaart #stage{display:none}.metkaart #say{min-height:0;padding-top:6px}.metkaart h1,.metkaart h1.long{font-size:26px}.metkaart #say p{font-size:14px;margin-top:2px;max-width:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.metkaart #go{min-height:54px;margin-top:4px}.metkaart #alt.off{display:none}
 #alt{flex:none;margin:0 auto;background:none;border:0;padding:0 12px;text-decoration:underline;text-underline-offset:4px}
 #alt.off{visibility:hidden}
 #ans{flex:none;margin:0 auto;border:2px solid currentColor;border-radius:24px;background:none;font-weight:600;padding:0 18px}
@@ -56,8 +59,9 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor
 #lijst{list-style:none;margin:0;padding:0}#lijst li{display:flex;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px solid #8b7a90}#lijst b{text-align:right;overflow-wrap:anywhere}
 </style>
 <div id="stage"><canvas id="c" role="img" aria-label="Discobal in het midden van een schijf met vijf gekleurde categorieën"></canvas></div>
-<button id="ans" type="button" hidden></button>
-<button id="alt" type="button" class="off">Ander nummer</button>
+<iframe id="mijn" title="Jouw bingokaart" hidden></iframe>
+<div id="extra"><button id="ans" type="button" hidden></button>
+<button id="alt" type="button" class="off">Ander nummer</button></div>
 <button id="go" type="button">Draai</button>
 
 <style>
@@ -92,6 +96,7 @@ dialog input{width:26px;height:26px;accent-color:#ff5fa8}
   <h2 id="dh">Instellingen</h2>
   <label>Timer <select id="secs"><option value="15">15 seconden</option><option value="25" selected>25 seconden</option><option value="40">40 seconden</option></select></label>
   <label>Muziek <select id="src"><option value="list">MNM1000</option><option value="cards">Eigen kaartjes</option></select></label>
+  <label id="kaartl" hidden>Mijn kaart op deze gsm <input id="kaarto" type="checkbox"></label>
   <label>Geluidseffecten <input id="snd" type="checkbox"></label>
   <p id="left"></p>
   <button id="wipe" type="button">Alle nummers weer laten meedoen</button>

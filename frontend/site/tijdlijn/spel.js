@@ -30,7 +30,6 @@ const player=new Speler();player.loop=true;
 player.addEventListener('playing',()=>{if('mediaSession'in navigator&&self.MediaMetadata)navigator.mediaSession.metadata=new MediaMetadata({title:'Geheim nummer',artist:'Tijdlijn'})});
 const keepNames=()=>{document.querySelectorAll('.names input').forEach((e,k)=>names[k]=e.value.slice(0,20));store('namen',names)};
 // a tap on this phone lets it start music later, when a player asks for it from another phone
-const STIL='data:audio/wav;base64,'+btoa('RIFF\x44\x03\0\0WAVEfmt \x10\0\0\0\x01\0\x01\0\x40\x1f\0\0\x40\x1f\0\0\x01\0\x08\0data\x20\x03\0\0'+'\x80'.repeat(800));
 const ontgrendel=()=>{player.src=STIL;player.play().catch(()=>{})};
 const nieuw=()=>{placed=null;claim=null;song=draw();start()};
 function setup(){

@@ -1,11 +1,11 @@
 // Optional big screen (tv/ on a laptop, TV or Chromecast). The phone that runs the game sends it what everybody may see.
 // Music and sounds play there as long as that screen is connected and has its sound on; otherwise on this phone.
 const TV=(()=>{const k=load('kamer-tv',null);if(!(k&&k.aan))return null;const H=kamer('tv',{stil:true,gast:()=>_tvGast(),net:()=>_tvGast()});return H.K.aan?H:null})();
-const schermen=()=>TV&&TV.up?TV.lijst().filter(g=>g.d.tv):[],tvKlinkt=()=>schermen().some(g=>g.d.geluid);
+const schermen=()=>TV&&TV.up?TV.lijst().filter(g=>g.d.tv):[],tvKlinkt=()=>!Speler.weiger&&!load('muziekhier',false)&&schermen().some(g=>g.d.geluid);   // weiger: the screen said it could play, but didn't
 let _st={spel:'',f:'wacht'},_vorig='';if(TV)TV.set(_st);const _duw=()=>{if(!TV)return;const j=JSON.stringify(_st);if(j!==_vorig){_vorig=j;TV.set({..._st})}};
 const naarTv=(spel,x)=>{if(TV){_st={...x,spel,m:_st.m,x:_st.x};_duw()}};
 // a moment in the game: a sound, and confetti for a winner
-const fx=n=>{if(TV){_st.x=[Date.now(),n,stilte()?1:0];_duw()}if(!tvKlinkt())klank(n);if(n==='win')feest()};
+const fx=n=>{if(TV){_st.x=[Date.now(),n,stilte()||!tvKlinkt()?1:0];_duw()}if(!tvKlinkt())klank(n);if(n==='win')feest()};
 // works like new Audio(), but plays on the big screen when that has its sound on
 class Speler extends EventTarget{
  constructor(){super();this.a=new Audio();this.n=0;this.op=this.bezig=this.ack=this.stuk=this.vers=false;this._s='';this._l='';Speler.een=this;for(const e of['playing','error'])this.a.addEventListener(e,()=>{if(!this.op)this.dispatchEvent(new Event(e))})}
@@ -18,11 +18,15 @@ class Speler extends EventTarget{
  play(){
   if(!tvKlinkt()||this._s.startsWith('data:')){this._stop();this.op=false;if(this._l!==this._s)this.a.src=this._l=this._s;return this.a.play()}
   this.a.pause();this.op=this.bezig=true;if(this.vers||!this.n){this.n=Date.now();this.vers=this.ack=this.stuk=false}
-  _st.m={n:this.n,src:this._s,loop:this.loop,aan:1};_duw();return this.ack?Promise.resolve():new Promise((ok,no)=>{this.ok=ok;this.no=no})}
- _stop(){if(this.bezig){this.bezig=false;_st.m={..._st.m,aan:0};_duw();if(this.no&&!this.ack)this.no(new DOMException('','AbortError'))}}
+  _st.m={n:this.n,src:this._s,loop:this.loop,aan:1};_duw();if(this.ack)return Promise.resolve();clearTimeout(this.w);this.w=setTimeout(()=>this._terug(),6000);return new Promise((ok,no)=>{this.ok=ok;this.no=no})}
+ // the screen doesn't manage: play it here. Only if that works, the screen is to blame and not the song
+ _terug(){if(!this.op||this.ack)return;clearTimeout(this.w);const {ok,no}=this;this.op=this.bezig=false;_st.m={..._st.m,aan:0};_duw();this.a.src=this._l=this._s;
+  this.a.play().then(()=>{Speler.weiger=true;ok&&ok();_tvGast()},e=>{if(e.name==='NotAllowedError')Speler.weiger=true;no&&no(e)})}
+ _stop(){clearTimeout(this.w);if(this.bezig){this.bezig=false;_st.m={..._st.m,aan:0};_duw();if(this.no&&!this.ack)this.no(new DOMException('','AbortError'))}}
  pause(){this.a.pause();this._stop()}
- hoor(d){if(!this.op||d.m!==this.n)return;if(d.s==='speelt'&&!this.ack){this.ack=true;this.ok&&this.ok();this.dispatchEvent(new Event('playing'))}else if(d.s==='fout'&&!this.stuk&&!this.ack){this.stuk=true;this.no&&this.no(new Error('fout'));this.dispatchEvent(new Event('error'))}}
+ hoor(d){if(!this.op||d.m!==this.n)return;if(d.s==='speelt'&&!this.ack){this.ack=true;clearTimeout(this.w);this.ok&&this.ok();this.dispatchEvent(new Event('playing'))}else if(d.s==='fout')this._terug()}
 }
+Speler.weiger=false;
 let _had=0;   // 0: no screen, 1: connected, 2: with sound
 function _tvGast(){const l=schermen();for(const g of l)if(Speler.een)Speler.een.hoor(g.d);const e=document.getElementById('tvk');if(e){e.classList.toggle('aan',l.length>0);e.setAttribute('aria-label',l.length?'Groot scherm verbonden':'Groot scherm niet verbonden')}
  const n=l.length?1+tvKlinkt():0;if(n!==_had){_had=n;dispatchEvent(new Event(n?'schermerbij':'schermweg'))}}

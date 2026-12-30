@@ -13,7 +13,7 @@ function begin(){
  J=meedoen(r,{max:2500,stand:s=>{if(s&&s.f==='wacht'){player.pause();cur='';if(S)return;s={spel:'',f:'kies'}}S=s&&typeof s==='object'?s:null;teken()}   // 'wacht': the phone is opening another page
  ,net:up=>{$('#lijn').textContent=S&&!up?'Even geen verbinding':'';if(up)meld()}});teken();
 }
-const meld=(x={})=>{if(J)J.send({tv:1,geluid,...x})};
+const cast=/CrKey/.test(navigator.userAgent);let reden='';const meld=(x={})=>{if(J)J.send({tv:1,geluid,cast,w:reden,...x})};
 const qrs=(id,u)=>{const e=$(id);if(e&&u&&e.dataset.u!==u){e.dataset.u=u;qr(e,u)}};
 // ---- one scene per game and moment; the same scene updates in place
 function toon(naam,html,vloed){
@@ -107,24 +107,26 @@ function effect(){
 }
 // ---- music, on request of the phone
 const player=new Audio();
-player.addEventListener('playing',()=>{if('mediaSession'in navigator&&self.MediaMetadata)navigator.mediaSession.metadata=new MediaMetadata({title:'Geheim nummer',artist:'Spelletjes'});meld({m:cur,s:'speelt'})});player.addEventListener('error',()=>{if(cur)meld({m:cur,s:'fout'})});
+player.addEventListener('playing',()=>{if('mediaSession'in navigator&&self.MediaMetadata)navigator.mediaSession.metadata=new MediaMetadata({title:'Geheim nummer',artist:'Spelletjes'});meld({m:cur,s:'speelt'})});player.addEventListener('error',()=>{if(cur){reden='media '+(player.error?player.error.code:'');meld({m:cur,s:'fout'})}});
 function muziek(){
  const m=S.m;if(!m||!m.aan||!geluid){player.pause();return}
  if(!/^https:\/\/p\.scdn\.co\/mp3-preview\/[0-9a-f]{40}$/.test(m.src))return;
  if(m.n!==cur){cur=m.n;player.src=m.src;player.loop=!!m.loop}else if(!player.paused||player.ended)return;
- player.play().catch(e=>{if(e.name==='NotAllowedError'){geluid=false;meld({m:cur,s:'fout'});knoppen()}});
+ player.play().catch(e=>{if(e.name==='AbortError')return;reden=e.name;if(e.name==='NotAllowedError'){geluid=false;knoppen()}meld({m:cur,s:'fout'})});
 }
 // ---- sound and full screen need one click on a laptop; a Chromecast allows sound by itself
-const knoppen=()=>{const v=$('#vol'),a=$('#geluid');a.hidden=geluid;a.classList.toggle('eerst',!geluid);v.hidden=!document.fullscreenEnabled||!!document.fullscreenElement||/CrKey/.test(navigator.userAgent)};
+const knoppen=()=>{const v=$('#vol'),a=$('#geluid');a.hidden=geluid||cast;a.classList.toggle('eerst',!geluid);v.hidden=!document.fullscreenEnabled||!!document.fullscreenElement||cast};
 const aanzetten=()=>{const x=_ctx();if(!x)return;x.resume().then(()=>{if(!geluid&&x.state==='running'){geluid=true;klank('plop');meld();knoppen();if(S)muziek()}}).catch(()=>{});awake()};
 $('#geluid').addEventListener('click',aanzetten);$('#vol').addEventListener('click',()=>{aanzetten();document.documentElement.requestFullscreen().catch(()=>{})});
 document.addEventListener('fullscreenchange',knoppen);addEventListener('keydown',e=>{if(e.key==='f'&&document.fullscreenEnabled)document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{});aanzetten()});addEventListener('pointerdown',aanzetten);
 let rust;const wakker=()=>{document.body.classList.remove('rust');clearTimeout(rust);rust=setTimeout(()=>document.body.classList.add('rust'),3500)};addEventListener('pointermove',wakker);wakker();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)awake()});
-if(/CrKey/.test(navigator.userAgent)){const s=document.createElement('script');s.src='https://www.gstatic.com/cast/sdk/libs/caf_receiver/v3/cast_receiver_framework.js';s.onload=()=>{try{cast.framework.CastReceiverContext.getInstance().start({disableIdleTimeout:true,skipPlayersLoad:true})}catch(e){}};document.head.append(s)}
+if(cast){const s=document.createElement('script');s.src='https://www.gstatic.com/cast/sdk/libs/caf_receiver/v3/cast_receiver_framework.js';s.onload=()=>{try{window.cast.framework.CastReceiverContext.getInstance().start({disableIdleTimeout:true,skipPlayersLoad:true})}catch(e){}};document.head.append(s)}
 // the room: from a cast phone, from before a reload, or new
 {const h=location.hash.slice(1).toUpperCase(),o=load('tv-r',null);laadNummers('../discobal/songs.json').then(()=>S&&teken(),()=>{});
  if(/^[A-Z]{8}$/.test(h)){r=h;store('tv-r',{r,t:Date.now()});begin()}else if(o&&/^[A-Z]{8}$/.test(o.r)&&Date.now()-o.t<12*UUR){r=o.r;begin()}else wachten()}
-{const x=_ctx();setTimeout(()=>{if(x&&x.state==='running'&&!geluid){geluid=true;meld();knoppen()}},300)}
+// may this screen play without a click? Ask the player itself, and ask a slow Chromecast again: nobody can click there
+const proef=()=>{if(geluid||cur)return;player.src=STIL;player.play().then(()=>{if(geluid)return;geluid=true;reden='';_ctx();meld();knoppen();if(S)muziek()},e=>{if(e.name!=='AbortError'&&reden!==e.name){reden=e.name;meld()}})};
+proef();if(cast)for(const t of[1500,4000,9000,20000])setTimeout(proef,t);
 knoppen();
 }

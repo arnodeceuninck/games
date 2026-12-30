@@ -47,8 +47,8 @@ function pick(){let l=todo();if(!l.length){played.clear();keep();l=songs}
  const u=new Uint32Array(1);crypto.getRandomValues(u);song=l[u[0]%l.length];player.src='https://p.scdn.co/mp3-preview/'+song[5];player.loop=secs>28}
 // keep the lock screen and notifications from giving the song away
 const hide=()=>{if('mediaSession'in navigator&&self.MediaMetadata)navigator.mediaSession.metadata=new MediaMetadata({title:'Geheim nummer',artist:'Bingo discobal'})};
-const load=()=>fetch('songs.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{songs=j;count()}).catch(count);
-load();
+const laadLijst=()=>fetch('songs.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{songs=j;count()}).catch(count);
+laadLijst();
 const cats=()=>side==='A'?A:B;
 
 let ac;
@@ -62,6 +62,7 @@ let lock;const awake=async()=>{gespeeld();try{lock=lock&&!lock.released?lock:awa
 const paint=(bg,ink)=>{document.body.style.setProperty('--bg',bg);document.body.style.setProperty('--ink',ink)};
 const alt=x=>{$('alt').textContent=x||'Ander nummer';$('alt').classList.toggle('off',!x)};
 const say=(h,p)=>{$('t').textContent=h;$('t').classList.toggle('long',h.length>17);$('p').textContent=p};
+const uitlegje=()=>document.body.classList.contains('metkaart')?'De bal draait op het grote scherm.':'Geef de bal een zwiep met je vinger.';
 const btn=(x,dis=false)=>{$('go').textContent=x;$('go').disabled=dis};
 
 const cv=$('c'),g=cv.getContext('2d');let W=0,H=0;
@@ -70,11 +71,11 @@ const draw=()=>tekenBal(g,W,H,{ang,win,lamp,lab:cats().map(k=>CAT[k][1])});
 const ro=new ResizeObserver(()=>{const b=cv.getBoundingClientRect(),q=Math.min(devicePixelRatio||1,2.5);W=b.width;H=b.height;cv.width=W*q;cv.height=H*q;g.setTransform(q,0,0,q,0,0);draw()});
 ro.observe($('stage'));document.fonts&&document.fonts.ready.then(draw);
 
-function idle(){cancelAnimationFrame(raf);player.pause();alt();state='idle';win=-1;lamp=null;paint(BG,INK);say('Bingo discobal','Geef de bal een zwiep met je vinger.');btn('Draai');draw();pub()}
+function idle(){cancelAnimationFrame(raf);player.pause();alt();state='idle';win=-1;lamp=null;paint(BG,INK);say('Bingo discobal',uitlegje());btn('Draai');draw();pub()}
 
 function spin(dir=1,power=.5){
  if(state==='spin'||state==='timer'||state==='load')return;
- cancelAnimationFrame(raf);awake();player.pause();alt();if(!songs.length&&src==='list')load();
+ cancelAnimationFrame(raf);awake();player.pause();alt();if(!songs.length&&src==='list')laadLijst();
  state='spin';Km.K.R++;Km.bewaar();win=-1;lamp=null;paint(BG,INK);say('De bal draait','Waar stopt het licht?');btn('Draait',true);
  // every category is equally likely; stay off the lines between them
  const u=new Uint32Array(2);crypto.getRandomValues(u);
@@ -177,5 +178,13 @@ $('ans').addEventListener('click',()=>$('al').showModal());$('aclose').addEventL
 $('knc').addEventListener('click',e=>{const b=e.currentTarget;if(b.dataset.zeker)return Km.vernieuw();b.dataset.zeker=1;b.textContent='Zeker? Iedereen moet dan opnieuw scannen'});
 $('kclose').addEventListener('click',()=>$('k').close());
 $('close').addEventListener('click',()=>$('d').close());
-setSide(side);idle();
+// with a big screen the ball turns there, so this phone shows its owner's card. Same card page as the others, in a frame
+let kaartAdres='';
+function eigenKaart(){
+ const aan=schermen().length>0&&load('bingo-kaart',true)!==false,f=$('mijn');document.body.classList.toggle('metkaart',aan);f.hidden=!aan;$('kaartl').hidden=!schermen().length;$('kaarto').checked=load('bingo-kaart',true)!==false;if(state==='idle')$('p').textContent=uitlegje();
+ if(aan){Km.open();const u=kaartLink();if(!kaartAdres){kaartAdres=u;f.src=u}}
+}
+$('kaarto').addEventListener('change',e=>{store('bingo-kaart',e.target.checked);eigenKaart()});
+addEventListener('schermerbij',eigenKaart);addEventListener('schermweg',eigenKaart);
+setSide(side);idle();eigenKaart();
 }

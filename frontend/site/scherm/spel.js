@@ -3,11 +3,18 @@
 const doel=location.hash.slice(1).toUpperCase(),tvAdres=location.host+'/tv';
 const vast=r=>{const t=Date.now();return {c:t,h:{},r,k:letters(24),t,R:0,aan:true}};
 const kies=()=>location.replace('../');
+// where the music plays, and why
+const geluidstekst=()=>{const g=schermen()[0];return tvKlinkt()?'Muziek en geluid spelen daar.':load('muziekhier',false)?'Muziek en geluid spelen op deze gsm.':g&&g.d.cast?'De Chromecast speelt geen geluid af, dus de muziek speelt op deze gsm.':'Wil je daar ook geluid? Klik dan op dat scherm op “Geluid aan”.'};
 function verbonden(){
+ const sp=new Speler();let stop=0;
+ const test=async(e,b)=>{const m=$('#proef'),klaar=()=>{sp.pause();b.disabled=false};b.disabled=true;m.textContent='De muziek start.';clearTimeout(stop);
+  try{const l=await fetch('../discobal/songs.json').then(r=>r.json());sp.src='https://p.scdn.co/mp3-preview/'+l[rnd(l.length)][5];await sp.play();const g=schermen()[0];
+   $('#proef').textContent=sp.op?'Het grote scherm speelt nu muziek. Hoor je niets? Kijk dan het volume van je tv na, of speel de muziek op deze gsm.':`De muziek speelt nu op deze gsm.${Speler.weiger&&g?` Het grote scherm kon het niet${g.d.w?` (${String(g.d.w).slice(0,30)})`:''}.`:''}`;stop=setTimeout(klaar,8000)}
+  catch(x){m.textContent='Het nummer laadt niet. Kijk je internet na en probeer opnieuw.';klaar()}};
  const t=()=>{const aan=schermen().length>0;
-  screen_(`<h1>${aan?'Je scherm is verbonden':'Wachten op het scherm'}</h1><p>${aan?`Kies een spel op deze gsm. Iedereen kan dan meedoen met de code op het grote scherm.${tvKlinkt()?' Muziek en geluid spelen daar.':' Wil je daar ook geluid? Klik dan op dat scherm op “Geluid aan”.'}`:'Staat het scherm nog aan? Dan verbindt het vanzelf.'}</p>
-  <div class="onder"><button class="alt" id="los">Loskoppelen</button><button class="big" id="kies">Kies een spel</button></div>`,{'#kies':kies,'#los':async()=>{naarTv('',{f:'weg'});await _post(TV.r+'/state',{k:TV.K.k,s:{spel:'',f:'weg'}}).catch(()=>{});store('kamer-tv',null);location.replace('./')}})};
- naarTv('',{f:'kies'});t();addEventListener('schermerbij',()=>{t();klank('goed')});addEventListener('schermweg',t);
+  screen_(`<h1>${aan?'Je scherm is verbonden':'Wachten op het scherm'}</h1><p>${aan?`Kies een spel op deze gsm. Iedereen kan dan meedoen met de code op het grote scherm. ${geluidstekst()}`:'Staat het scherm nog aan? Dan verbindt het vanzelf.'}</p>${aan?`<p id="proef" role="status"></p><button class="alt" id="test">Test de muziek</button><button class="link" id="waar">${load('muziekhier',false)?'Speel de muziek op het grote scherm':'Speel de muziek op deze gsm'}</button>`:''}
+  <div class="onder"><button class="alt" id="los">Loskoppelen</button><button class="big" id="kies">Kies een spel</button></div>`,{'#test':test,'#waar':()=>{sp.pause();store('muziekhier',!load('muziekhier',false));Speler.weiger=false;t()},'#kies':()=>{sp.pause();kies()},'#los':async()=>{naarTv('',{f:'weg'});await _post(TV.r+'/state',{k:TV.K.k,s:{spel:'',f:'weg'}}).catch(()=>{});store('kamer-tv',null);location.replace('./')}})};
+ naarTv('',{f:'kies'});t();addEventListener('schermerbij',()=>{if($('#test')&&$('#test').disabled)return;t()});addEventListener('schermweg',t);
 }
 async function koppelMet(r){
  const k=load('kamer-tv',null);if(k&&k.r===r&&k.aan){history.replaceState(null,'','./');return verbonden()}

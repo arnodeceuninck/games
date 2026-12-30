@@ -64,5 +64,7 @@ function volg(){
  else zet(vraag,kl[0]+'. Straks speelt het nummer.');
 }
 if(room){J=meedoen(room,{stand:volg,net:volg});$('wie').hidden=false;$('naam').value=naam;$('net2').textContent='Niet verbonden';$('naam').addEventListener('input',()=>{naam=$('naam').value;try{localStorage.setItem('spel-mijnnaam',JSON.stringify(naam))}catch(e){}clearTimeout(st);st=setTimeout(stuur,500)});stuur()}
+// inside the remote of the big screen: the ball and the side are already shown around it
+if(self!==top){document.body.classList.add('in');$('a').placeholder='Jouw antwoord';$('a').setAttribute('aria-label','Jouw antwoord')}
 save();show();
 }

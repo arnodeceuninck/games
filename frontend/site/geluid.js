@@ -1,4 +1,5 @@
 // Sound effects, made on the spot: no files to load, so they also work offline.
+const STIL='data:audio/wav;base64,'+btoa('RIFF\x44\x03\0\0WAVEfmt \x10\0\0\0\x01\0\x01\0\x40\x1f\0\0\x40\x1f\0\0\x01\0\x08\0data\x20\x03\0\0'+'\x80'.repeat(800));
 let _ac=null;const _ctx=()=>{try{_ac=_ac||new AudioContext();if(_ac.state!=='running')_ac.resume().catch(()=>{})}catch(e){}return _ac};
 // one note: frequency, start and length in seconds, volume, wave, frequency at the end
 const _toon=(f,t,d,v=.15,w='triangle',tot=f)=>{const c=_ctx();if(!c)return;const o=c.createOscillator(),g=c.createGain(),n=c.currentTime+t;o.type=w;o.frequency.setValueAtTime(f,n);if(tot!==f)o.frequency.exponentialRampToValueAtTime(tot,n+d);
