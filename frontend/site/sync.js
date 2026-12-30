@@ -1,5 +1,5 @@
-// Optional link between phones through games-sync (see server/). Every game must also work when this never connects.
-const SYNC=['localhost','127.0.0.1'].includes(location.hostname)?'http://'+location.hostname+':8787':'https://games-sync.arnodece.com';
+// Optional link between phones through the backend. Every game must also work when this never connects.
+const SYNC='';                    // same address: nginx passes /r/ on to the backend
 const letters=n=>Array.from({length:n},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[rnd(24)]).join('');
 const _post=(pad,b)=>fetch(SYNC+'/r/'+pad,{method:'POST',body:JSON.stringify(b)});
 const _link=(url,ev,cb)=>{       // EventSource that never gives up

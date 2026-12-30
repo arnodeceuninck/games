@@ -1,6 +1,13 @@
 # Spelletjes aan tafel
 
-Local multiplayer spelletjes voor op de gsm, op [games.arnodece.com](https://games.arnodece.com). Statische site zonder buildstap, gehost op GitHub Pages.
+Local multiplayer spelletjes voor op de gsm, op [games.arnodece.com](https://games.arnodece.com). Draait op de Docker-node, achter de cloudflared-tunnel.
+
+- `frontend/`: nginx met de spelletjes in `site/`, zonder buildstap. Geeft `/r/` door aan de backend.
+- `backend/`: verbindt gsm's in hetzelfde spel. Eén gsm beheert een kamer, de andere lezen mee en sturen kleine berichten. Alles staat in het geheugen; na een herstart zetten de gsm's de stand zelf terug.
+
+Starten of bijwerken: `docker compose up -d --build`. De poort staat in `.env` (`PORT=`). Status: `/health`. Testen: `cd backend && npm test`.
+
+## De site
 
 - `discobal/`: muziekbingo. `songs.json` bevat de nummers: id, artiest, titel, jaar, groep (1) of solo (0), preview-id van Spotify. Ook `tijdlijn/` gebruikt dit bestand.
 - `discobal/kaart/`: bingokaart voor spelers
@@ -14,7 +21,5 @@ Local multiplayer spelletjes voor op de gsm, op [games.arnodece.com](https://gam
 - `handjeklap/`: roep en zoek dezelfde actie, elk op een eigen gsm
 - `basis.css` en `basis.js`: gedeeld door de spelletjes
 
-- `sync.js`: verbindt gsm's via de kleine server in `server/`. Dat is altijd optioneel: elk spel werkt ook zonder. Waar gsm's hetzelfde moeten zien, volgt dat uit de code in de QR.
+- `sync.js`: verbindt gsm's via de backend. Dat is altijd optioneel: elk spel werkt ook zonder. Waar gsm's hetzelfde moeten zien, volgt dat uit de code in de QR.
 - `sw.js`: bewaart de site op de gsm, zodat ze na een eerste bezoek ook zonder internet opent. Zet nieuwe bestanden in de lijst bovenaan.
-
-Lokaal testen: `python3 -m http.server`, en `ORIGINS=http://localhost:8000 node server/server.js` voor de server.
