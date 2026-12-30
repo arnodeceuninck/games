@@ -28,10 +28,13 @@ const keep=()=>{try{localStorage.setItem('discobal-gespeeld',JSON.stringify([...
 // songs.json rows: [id, artist, title, year, 1 if group or collaboration, preview id]
 // linked cards: they follow the ball, lock when the time is up and send their answer here
 const Km=kamer('discobal',{gast:()=>kaarten(),net:()=>kaarten()});let eind=0,antw=null;
-const pub=()=>{Km.set({f:state,w:win,side,B,b:Km.K.R,eind:state==='timer'?eind:0,ant:state==='answer'?antw:null});for(const i of['sa','sb','open'])$(i).disabled=busy();kaarten()};
+const pub=()=>{Km.set({f:state,w:win,side,B,b:Km.K.R,eind:state==='timer'?eind:0,ant:state==='answer'?antw:null,m:(laatsteM=alleKaarten())});for(const i of['sa','sb','open'])$(i).disabled=busy();kaarten()};
+// everybody's card, for all phones; answers only once the time is up
+let laatsteM=[];const alleKaarten=()=>Object.entries(Km.gasten).filter(([,g])=>g.on&&g.d&&/^[0-4]{25}$/.test(g.d.c)&&Number.isInteger(g.d.x)).slice(0,24).map(([i,g])=>[merk(i),String(g.d.naam||'Speler').slice(0,20),g.d.c,g.d.x&33554431,(state==='done'||state==='answer')&&g.d.b===Km.K.R&&typeof g.d.a==='string'?g.d.a.trim().slice(0,40):'']);
 const gegeven=()=>Km.lijst().filter(g=>g.d.b===Km.K.R&&typeof g.d.a==='string'&&g.d.a.trim());
 let gezienBingo=new Set();
 function kaarten(){
+ if(JSON.stringify(alleKaarten())!==JSON.stringify(laatsteM))return pub();minis($('kk'),laatsteM);
  const n=Km.lijst().length,l=gegeven(),toon=(state==='done'||state==='answer')&&n>0;$('ans').hidden=!toon;$('ans').textContent=`Antwoorden (${l.length} van ${n})`;
  $('kwie').textContent=Km.up?(n?'Verbonden: '+Km.lijst().map(g=>g.d.naam||'Speler').join(', '):'Nog geen kaarten verbonden.'):'Geen verbinding. De kaarten werken ook zo, maar volgen de bal dan niet.';
  $('lijst').replaceChildren(...l.map(g=>{const li=document.createElement('li'),a=document.createElement('span'),b=document.createElement('b');a.textContent=g.d.naam||'Speler';b.textContent=g.d.a;li.append(a,b);return li}));

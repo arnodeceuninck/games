@@ -41,6 +41,7 @@ label{display:block;margin:14px 0 4px;font-weight:600}
 #grid .line::before,#grid .line::after{background:#1c131f!important}
 #naam::placeholder{color:#c9b8cf;opacity:1}
 </style>
+<link rel="stylesheet" href="../mini.css">
 </head>
 <body>
 <div class="top">
@@ -53,8 +54,10 @@ label{display:block;margin:14px 0 4px;font-weight:600}
 <div class="write"><input id="a" type="text" maxlength="80" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"><button id="clear" type="button">Wis</button></div>
 <p id="msg" role="status"></p>
 <div id="grid" role="group" aria-label="Bingokaart van vijf op vijf"></div>
+<section id="rest" hidden></section>
 <script src="../../basis.js"></script>
 <script src="../../sync.js"></script>
+<script src="../mini.js"></script>
 <script src="spel.js"></script>
 </body>
 </html>

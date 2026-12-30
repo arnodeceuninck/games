@@ -9,17 +9,7 @@
 <link rel="icon" href="../icoon.svg">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;800&display=swap">
 <link rel="stylesheet" href="../basis.css">
-<style>:root{--c:var(--paars)}
-.lijn{list-style:none;margin:0;padding:0;display:grid;gap:6px}
-.kaart{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;background:var(--k);color:#1c131f;border-radius:14px;padding:9px 14px;line-height:1.25}
-.kaart b{font-size:27px;font-weight:800}.kaart span{font-size:15px;overflow-wrap:break-word}
-.gat{width:100%;min-height:44px;border:2px dashed #8b7a90;border-radius:14px;background:none;font-weight:600;font-size:15px}
-.gat[aria-pressed=true]{background:#fff;color:#1c131f;border:2px solid #fff}
-.gat.vast{border-style:solid;border-color:var(--k);color:var(--k)}
-.mis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.mis button{border:0;border-radius:24px;background:var(--k);color:#1c131f;font-weight:600;padding:0 12px;overflow:hidden;text-overflow:ellipsis}
-.jaar{font-size:clamp(84px,28vw,150px)!important;line-height:.95!important}
-.stand{display:grid;gap:6px}.stand div{display:flex;justify-content:space-between;gap:12px;font-weight:600}.stand i{display:inline-block;width:18px;height:18px;border-radius:50%;margin-right:8px;vertical-align:-3px;background:var(--k)}
-.names input{border-left:0}</style>
+<link rel="stylesheet" href="lijn.css">
 </head>
 <body>
 <div class="app">
@@ -27,6 +17,9 @@
 <main></main>
 </div>
 <script src="../basis.js"></script>
+<script src="../discobal/qrcode.js"></script>
+<script src="../sync.js"></script>
+<script src="lijn.js"></script>
 <script src="spel.js"></script>
 </body>
 </html>

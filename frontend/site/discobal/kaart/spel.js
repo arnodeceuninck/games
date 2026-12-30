@@ -36,7 +36,7 @@ function show(){
 }
 $('grid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;
  s.x=s.x.includes(i)?s.x.filter(k=>k!==i):[...s.x,i];try{navigator.vibrate&&navigator.vibrate(LINES.some(l=>l.every(k=>s.x.includes(k)))?[120,80,240]:25)}catch(x){}
- save();show()});
+ save();show();stuur()});
 $('a').value=s.a;
 $('a').addEventListener('input',()=>{s.a=$('a').value;save();clearTimeout(st);st=setTimeout(stuur,500)});
 $('a').addEventListener('keydown',e=>{if(e.key==='Enter')$('a').blur()});
@@ -44,13 +44,13 @@ $('clear').addEventListener('click',()=>{if($('a').readOnly)return;s.a=$('a').va
 for(const k of ['A','B'])$('s'+k.toLowerCase()).addEventListener('click',()=>{s.side=k;save();show()});
 let sure=0;const calm=()=>{clearTimeout(sure);sure=0;$('new').textContent='Nieuwe kaart'};
 $('new').addEventListener('click',()=>{if(!sure&&s.x.length){$('new').textContent='Zeker? Tik nog eens';sure=setTimeout(calm,4000);return}
- calm();fresh();s.a=$('a').value='';save();show()});
+ calm();fresh();s.a=$('a').value='';save();show();stuur()});
 // optional: follow the ball. Without the server the card works on its own.
 const VOL={solo:'Groep of solo?',pre:'Voor 2000?',y4:'Jaar, 4 ernaast mag',dec:'Decennium',y2:'Jaar, 2 ernaast mag',title:'Titel',exact:'Exact jaar',name:'Artiest',y3:'Jaar, 3 ernaast mag'};
 let naam='';try{naam=String(JSON.parse(localStorage.getItem('spel-mijnnaam')||'""'))}catch(e){}
-function stuur(){if(J)J.send({naam:naam.trim().slice(0,20)||'Speler',a:s.a,b:s.b,bingo})}
+function stuur(){if(J)J.send({naam:naam.trim().slice(0,20)||'Speler',a:s.a,b:s.b,bingo,c:s.card.join(''),x:s.x.reduce((m,i)=>m|1<<i,0)})}
 function volg(){
- clearInterval(klok);$('net2').textContent=J.up?'Verbonden':'Niet verbonden';const h=J.s,L=$('live');
+ clearInterval(klok);minis($('rest'),J.up&&J.s&&J.s.m,J.merk);$('net2').textContent=J.up?'Verbonden':'Niet verbonden';const h=J.s,L=$('live');
  if(!J.up||!h){L.hidden=true;$('a').readOnly=false;return}
  if(h.side!==s.side||okB(h.B)&&h.B.join()!==s.B.join()){s.side=h.side==='B'?'B':'A';if(okB(h.B))s.B=h.B;save();show()}
  if(h.b!==s.b){const eerst=s.b===undefined;s.b=h.b;if(!eerst)s.a=$('a').value='';save()}

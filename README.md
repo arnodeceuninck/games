@@ -10,8 +10,8 @@ Starten of bijwerken: `docker compose up -d --build` in `/root/games` op de Dock
 ## De site
 
 - `discobal/`: muziekbingo. `songs.json` bevat de nummers: id, artiest, titel, jaar, groep (1) of solo (0), preview-id van Spotify. Ook `tijdlijn/` gebruikt dit bestand.
-- `discobal/kaart/`: bingokaart voor spelers
-- `tijdlijn/`: nummers op volgorde van jaar leggen
+- `discobal/kaart/`: bingokaart voor spelers. Verbonden kaarten zien elkaar (`mini.js`), en elkaars antwoord zodra de tijd om is.
+- `tijdlijn/`: nummers op volgorde van jaar leggen, op één gsm of met `tijdlijn/speler/` elk op een eigen gsm. De muziek speelt op de gsm die het spel leidt; de anderen krijgen het nummer pas te zien bij het antwoord. `lijn.js` is gedeeld.
 - `kort-van-stof/`: omschrijven met woorden van één lettergreep. De kaarten staan in `kaarten.js`.
 - `zing-het/`: als eerste een liedje zingen met een bepaald woord. De woorden staan in `woorden.js`.
 - `codewoord/`: woorden zoeken met hints. Het bord en de sleutel komen uit dezelfde code van vijf letters; wijzig je de woordenlijst, dan klopt een lopend spel niet meer.

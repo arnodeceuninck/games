@@ -1,0 +1,5 @@
+#rest h2,#kk h2{margin:22px 0 10px;font-size:20px;line-height:1.1}
+.minis{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:16px}
+.minis b,.minis span{display:block;overflow-wrap:anywhere;line-height:1.25}.minis b{font-weight:600;margin-bottom:6px}.minis span{margin-top:6px}
+.mini{display:grid;grid-template-columns:repeat(5,1fr);gap:2px}.mini i{aspect-ratio:1;border-radius:3px;background:var(--c)}
+.mini .x{background:linear-gradient(45deg,transparent 42%,var(--c) 42% 58%,transparent 58%),linear-gradient(-45deg,transparent 42%,var(--c) 42% 58%,transparent 58%),#33253a}
