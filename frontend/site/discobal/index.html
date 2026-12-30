@@ -27,17 +27,19 @@ header{display:flex;align-items:center;gap:6px;padding:10px 16px 0}
 .side [aria-pressed=true]{background:var(--ink);color:var(--bg)}
 #cards{margin-left:auto}
 #open,#cards{font-size:15px;background:none;border:0;padding:0 4px;text-decoration:underline;text-underline-offset:4px}
+#terug,#open{width:44px;height:44px;display:grid;place-content:center;color:inherit}header :disabled{opacity:.35;cursor:default}
 #say{padding:12px 16px 0;text-align:center;min-height:118px}
 h1{margin:0;font-weight:800;font-size:clamp(32px,9vw,50px);line-height:1.05}
 #say p{margin:6px auto 0;max-width:36ch;text-wrap:balance}
 h1.long{font-size:clamp(24px,6.4vw,36px)}
 </style>
 <header>
+  <a id="terug" href="../" aria-label="Alle spelletjes"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
   <div class="side" role="group" aria-label="Kant van het spelbord">
     <button id="sa" type="button" aria-pressed="true">Kant A</button><button id="sb" type="button" aria-pressed="false">Kant B</button>
   </div>
   <button id="cards" type="button">Kaarten</button>
-  <button id="open" type="button">Instellingen</button>
+  <button id="open" type="button" aria-label="Instellingen"><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button>
 </header>
 <div id="say" aria-live="polite"><h1 id="t">Bingo discobal</h1><p id="p">Geef de bal een zwiep met je vinger.</p></div>
 
@@ -129,13 +131,13 @@ const keep=()=>{try{localStorage.setItem('discobal-gespeeld',JSON.stringify([...
 
 // songs.json rows: [id, artist, title, year, 1 if group or collaboration, preview id]
 // linked cards: they follow the ball, lock when the time is up and send their answer here
-const Km=kamer('discobal',{gast:()=>kaarten(),net:()=>kaarten()});let eind=0,uitleg=null;
-const pub=()=>{Km.set({f:state,w:win,side,B,b:Km.K.R,eind:state==='timer'?eind:0,ant:state==='answer'?uitleg:null});kaarten()};
+const Km=kamer('discobal',{gast:()=>kaarten(),net:()=>kaarten()});let eind=0,antw=null;
+const pub=()=>{Km.set({f:state,w:win,side,B,b:Km.K.R,eind:state==='timer'?eind:0,ant:state==='answer'?antw:null});for(const i of['sa','sb','open'])$(i).disabled=busy();kaarten()};
 const gegeven=()=>Km.lijst().filter(g=>g.d.b===Km.K.R&&typeof g.d.a==='string'&&g.d.a.trim());
 let gezienBingo=new Set();
 function kaarten(){
  const n=Km.lijst().length,l=gegeven(),toon=(state==='done'||state==='answer')&&n>0;$('ans').hidden=!toon;$('ans').textContent=`Antwoorden (${l.length} van ${n})`;
- $('kwie').textContent=Km.up?(n?'Verbonden: '+Km.lijst().map(g=>g.d.naam||'Speler').join(', '):'Nog geen kaarten verbonden.'):'Geen server. De kaarten werken ook zo, maar volgen de bal dan niet.';
+ $('kwie').textContent=Km.up?(n?'Verbonden: '+Km.lijst().map(g=>g.d.naam||'Speler').join(', '):'Nog geen kaarten verbonden.'):'Geen verbinding. De kaarten werken ook zo, maar volgen de bal dan niet.';
  $('lijst').replaceChildren(...l.map(g=>{const li=document.createElement('li'),a=document.createElement('span'),b=document.createElement('b');a.textContent=g.d.naam||'Speler';b.textContent=g.d.a;li.append(a,b);return li}));
  for(const i in Km.gasten){const g=Km.gasten[i];if(g.d&&g.d.bingo&&g.on){if(!gezienBingo.has(i)){gezienBingo.add(i);$('bing').textContent=(g.d.naam||'Iemand')+' heeft bingo!';$('bing').hidden=false;buzz([100,60,100,60,300])}}else gezienBingo.delete(i)}
 }
@@ -260,7 +262,7 @@ function answer(){
  const h={solo:grp?'Groep':'Solo',pre:y<2000?'Ja, voor 2000':'Nee, niet voor 2000',dec:'Jaren '+(d<2000?String(d).slice(2):d),title:t,name:a}[k]||String(y);
  lamp=COL[win][1];paint(lamp,DARK);
  say(h,(n?`Goed van ${y-n} tot en met ${y+n}. `:'')+`${t}, ${a} (${y})`);
- btn('Volgende beurt: draai');alt('Nog eens horen');draw();uitleg={h,p:`${t}, ${a} (${y})`};pub();
+ btn('Volgende beurt: draai');alt('Nog eens horen');draw();antw={h,p:`${t}, ${a} (${y})`};pub();
 }
 function timer(){
  state='timer';t0=Date.now();steps=[];awake();eind=Km.nu()+secs*1000;pub();

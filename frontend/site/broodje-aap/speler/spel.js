@@ -6,8 +6,8 @@ let vorig='';
 function toon(dwing){
  if(!ok){screen_('<h1>Geen spel gevonden</h1><p>Scan de code op de gsm met het spel opnieuw.</p>');return}
  awake();if(s()){n=s().n;if(J.up)R=s().R}
- const nu=JSON.stringify([live(),ik,R,n,s()&&s().f,ns()]);if(!dwing&&nu===vorig)return;vorig=nu;
- if(ik===null||ik>=n){flood();kiesStoel(r,ns(),i=>{ik=i;meld();toon(true)});return}
+ const nu=JSON.stringify([live(),ik,R,n,s()&&s().f,ns(),ik===null&&s()&&s().z]);if(!dwing&&nu===vorig)return;vorig=nu;
+ if(ik===null||ik>=n){flood();kiesStoel(r,ns(),i=>{ik=i;meld();toon(true)},s()?s().z:[]);return}
  const Z=aapRonde(r,n,R),f=live()?s().f:'kijk',wie=`<div class="row"><b>${esc(ns()[ik])}</b><button class="link" id="wissel">Iemand anders</button></div>`,a={'#wissel':()=>{ik=null;toon(true)},'[data-step]':(e,b)=>{R=Math.max(0,R+ +b.dataset.d);toon(true)}};
  flood(f==='einde'?'#4fd07f':null);
  if(f==='lobby')return screen_(wie+'<div class="midden"><h1>Je doet mee!</h1><p>Wacht tot het spel start.</p></div>',a);

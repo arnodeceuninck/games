@@ -6,8 +6,8 @@ const ns=()=>s()?s().names:[...Array(n)].map((_,i)=>'Speler '+(i+1));
 const stuur=()=>J&&ik!==null&&J.send({stoel:ik,R,a:weg?$('#a').value.slice(0,60):''});
 function toon(dwing){
  awake();if(s()){n=s().n;if(J.up&&s().R!==R){R=s().R;store('bordje','');weg=false}}
- const f=live()?s().f:'los',nu=JSON.stringify([f,R,ik,live(),ok&&ns()]);if(!dwing&&nu===vorig)return;const oud=$('#a')?$('#a').value:null;vorig=nu;if(oud!==null&&dwing!=='leeg'&&load('bordje','')!=='')store('bordje',oud);
- if(ok&&live()&&(ik===null||ik>=n||kiezen)){kiesStoel(r,ns(),i=>{ik=i;kiezen=false;weg=false;J.send({stoel:i});toon(true)});return}
+ const f=live()?s().f:'los',nu=JSON.stringify([f,R,ik,live(),ok&&ns(),(ik===null||kiezen)&&s()&&s().z]);if(!dwing&&nu===vorig)return;const oud=$('#a')?$('#a').value:null;vorig=nu;if(oud!==null&&dwing!=='leeg'&&load('bordje','')!=='')store('bordje',oud);
+ if(ok&&live()&&(ik===null||ik>=n||kiezen)){kiesStoel(r,ns(),i=>{ik=i;kiezen=false;weg=false;J.send({stoel:i});toon(true)},s().z);return}
  const wie=live()?`<div class="row"><b>${esc(ns()[ik])}</b><button class="link" id="wissel">Iemand anders</button></div>`:'',a={'#wissel':()=>{kiezen=true;toon(true)},'[data-step]':(e,b)=>{R=Math.max(0,R+ +b.dataset.d);store('bordje','');weg=false;toon('leeg')},
   '#v':()=>zet(!weg),'#w':()=>{store('bordje','');weg=false;toon('leeg');$('#a').focus()}};
  flood(f==='stand'&&s().mee.includes(ik)?'#4fd07f':null);

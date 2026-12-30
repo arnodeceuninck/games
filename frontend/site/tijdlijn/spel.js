@@ -11,7 +11,7 @@ player.addEventListener('playing',()=>{if('mediaSession'in navigator&&self.Media
 const keepNames=()=>{document.querySelectorAll('.names input').forEach((e,k)=>names[k]=e.value.slice(0,20));store('namen',names)};
 function setup(){
  player.pause();flood();
- screen_(`<h1>Tijdlijn</h1><p>Iedereen start met twee nummers. Luister naar een nieuw nummer en zeg waar het in je tijdlijn hoort. Juist? Dan mag je het houden.</p><p>Denkt iemand dat het fout ligt, dan roept die “Mis!” en kiest een andere plek.</p>
+ screen_(`<h1>Tijdlijn</h1><p>Leg elk nummer op de juiste plek in de tijd.</p>${uitleg('tijd',['Iedereen start met twee nummers op zijn tijdlijn.','Luister naar een nieuw nummer en kies waar het hoort.','Denkt iemand dat het fout ligt? Die roept “Mis!” en kiest een andere plek.','Wie juist zit, krijgt het nummer. Wie eerst genoeg nummers heeft, wint.'])}
  ${step('n','Spelers of teams',n)}<div class="names">${[...Array(n)].map((_,k)=>`<input id="s${k}" maxlength="20" autocomplete="off" aria-label="Naam ${k+1}" placeholder="Speler ${k+1}" value="${esc(names[k]||'')}">`).join('')}</div>
  ${step('goal','Nummers om te winnen',goal)}
  <div class="onder">${G?'<button class="alt" id="cont">Ga verder met het vorige spel</button>':''}<button class="big" id="go">Start</button></div>`,{

@@ -10,6 +10,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23ffd23d'/%3E%3Cpath d='M9 9l14 14M23 9L9 23' stroke='%231c131f' stroke-width='5'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;800&display=swap">
 <style>
+[hidden]{display:none!important}
 :root{color-scheme:dark;--bg:#1c131f;--ink:#fbf3f7;--dim:#33253a}
 *{box-sizing:border-box;min-width:0}
 body{margin:0 auto;max-width:560px;background:var(--bg);color:var(--ink);font:400 16px/1.45 Lexend,system-ui,sans-serif;padding:10px 16px calc(20px + env(safe-area-inset-bottom,0px))}
@@ -38,6 +39,7 @@ label{display:block;margin:14px 0 4px;font-weight:600}
 #grid [aria-pressed=true] span{opacity:0}
 #grid .line{background:#fff!important}
 #grid .line::before,#grid .line::after{background:#1c131f!important}
+#naam::placeholder{color:#c9b8cf;opacity:1}
 </style>
 </head>
 <body>
@@ -106,7 +108,7 @@ const VOL={solo:'Groep of solo?',pre:'Voor 2000?',y4:'Jaar, 4 ernaast mag',dec:'
 let naam='';try{naam=String(JSON.parse(localStorage.getItem('spel-mijnnaam')||'""'))}catch(e){}
 function stuur(){if(J)J.send({naam:naam.trim().slice(0,20)||'Speler',a:s.a,b:s.b,bingo})}
 function volg(){
- clearInterval(klok);$('net2').textContent=J.up?'Verbonden':'Zonder server';const h=J.s,L=$('live');
+ clearInterval(klok);$('net2').textContent=J.up?'Verbonden':'Niet verbonden';const h=J.s,L=$('live');
  if(!J.up||!h){L.hidden=true;$('a').readOnly=false;return}
  if(h.side!==s.side||okB(h.B)&&h.B.join()!==s.B.join()){s.side=h.side==='B'?'B':'A';if(okB(h.B))s.B=h.B;save();show()}
  if(h.b!==s.b){const eerst=s.b===undefined;s.b=h.b;if(!eerst)s.a=$('a').value='';save()}
@@ -119,7 +121,7 @@ function volg(){
  else if(h.f==='answer'&&h.ant)zet(h.ant.h,h.ant.p+'. Juist? Kruis een vakje in '+kl[0].toLowerCase()+' aan.');
  else zet(vraag,kl[0]+'. Straks speelt het nummer.');
 }
-if(room){J=meedoen(room,{stand:volg,net:volg});$('wie').hidden=false;$('naam').value=naam;$('net2').textContent='Zonder server';$('naam').addEventListener('input',()=>{naam=$('naam').value;try{localStorage.setItem('spel-mijnnaam',JSON.stringify(naam))}catch(e){}clearTimeout(st);st=setTimeout(stuur,500)});stuur()}
+if(room){J=meedoen(room,{stand:volg,net:volg});$('wie').hidden=false;$('naam').value=naam;$('net2').textContent='Niet verbonden';$('naam').addEventListener('input',()=>{naam=$('naam').value;try{localStorage.setItem('spel-mijnnaam',JSON.stringify(naam))}catch(e){}clearTimeout(st);st=setTimeout(stuur,500)});stuur()}
 save();show();
 }
 </script>

@@ -6,15 +6,13 @@ const ik=()=>naam.trim()||'Speler';
 if(gast)J=meedoen(r,{stand:s=>{if(!s)return;uit=s.uit||[];if(s.b&&s.b!==b){const oud=J.nu()-s.start>4000;b=s.b;if(!oud)return count(s.start)}if(scherm==='klaar')done();if(scherm==='setup')tel()},net:()=>tel()});
 else H=kamer('handjeklap',{gast(i,g){if(g.d&&g.d.b&&g.d.b===b&&typeof g.d.s==='number'&&!uit.some(x=>x.i===i)){uit.push({i,naam:String(g.d.naam).slice(0,20),s:g.d.s});rang()}tel()},net:()=>tel()});
 const nu=()=>(J||H).nu(),rang=()=>{uit.sort((x,y)=>x.s-y.s);H.set({b,start:t0,uit});if(scherm==='klaar')done()};
-const tel=()=>{const e=$('#wie');if(!e)return;if(gast){e.textContent=J.up?'Verbonden. Het spel start vanzelf.':'Geen server. Tel samen af en tik tegelijk op Start.';$('#go').hidden=J.up;return}
- const l=H.lijst().map(g=>g.d.naam||'Speler');e.textContent=H.up?(l.length?'Doen mee: '+[ik(),...l].join(', '):'Nog niemand gescand.'):'Geen server. Tel samen af en tik tegelijk op Start.'};
+const tel=()=>{const e=$('#wie');if(!e)return;if(gast){e.textContent=J.up?'Verbonden. Het spel start vanzelf.':'Geen verbinding. Tel samen af en tik tegelijk op Start.';$('#go').hidden=J.up;return}
+ const l=H.lijst().map(g=>g.d.naam||'Speler');e.textContent=H.up?(l.length?'Doen mee: '+[ik(),...l].join(', '):'Nog niemand gescand.'):'Geen verbinding. Tel samen af en tik tegelijk op Start.'};
 function setup(){
  scherm='setup';clearTimeout(tick);flood();if(H)H.open();
- screen_(`<h1>Handjeklap</h1><p>Elke speler heeft een eigen gsm en een stapel van 12 kaarten. Sta recht en maak plaats.</p>
- <ul>${A.map(a=>`<li><b>${a[0]}</b> ${a[1]}</li>`).join('')}</ul>
- <p>Roep luid wat er op je kaart staat. Vind iemand met dezelfde kaart, doe het samen en tik allebei op Gelukt. Vind je niemand, leg je kaart dan achteraan.</p>
+ screen_(`<h1>Handjeklap</h1><p>Speel als eerste je stapel weg. Elk een eigen gsm.</p>
  <div class="names" style="grid-template-columns:1fr"><input id="nm" maxlength="20" autocomplete="off" aria-label="Jouw naam" placeholder="Jouw naam" value="${esc(naam)}"></div>
- ${gast?'':'<p style="text-align:center">Laat iedereen scannen.</p><div class="qr" id="q"></div>'}<p id="wie" style="text-align:center" role="status"></p><button class="big push" id="go">Start</button>`,{'#go':()=>{b=gast?null:letters(4);uit=[];const s=nu()+(H&&H.up?3500:2100);if(H)H.set({b,start:s,uit});count(s)}});
+ ${gast?'':'<p style="text-align:center">Laat iedereen scannen.</p><div class="qr" id="q"></div>'}<p id="wie" style="text-align:center" role="status"></p>${uitleg('hand',['Sta recht en maak plaats. Iedereen heeft 12 kaarten.','Roep luid wat er op je kaart staat en vind iemand met dezelfde kaart.','Doe het samen: sla in elkaars hand, tik met de vuisten of de heupen, of wissel van plaats. Tik dan allebei op Gelukt.','Niemand gevonden? Leg je kaart achteraan.'])}<div class="onder"><button class="big" id="go">Start</button></div>`,{'#go':()=>{b=gast?null:letters(4);uit=[];const s=nu()+(H&&H.up?3500:2100);if(H)H.set({b,start:s,uit});count(s)}});
  const f=$('#nm');f.addEventListener('input',()=>{naam=f.value;store('mijnnaam',naam)});f.addEventListener('change',()=>J&&J.send({naam:ik()}));
  if(H)qr($('#q'),new URL('#'+H.r,location.href).href);else J.send({naam:ik()});tel();
 }

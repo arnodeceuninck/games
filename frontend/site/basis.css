@@ -1,6 +1,8 @@
 :root{color-scheme:dark;--bg:#1c131f;--ink:#fbf3f7;--dim:#33253a;--geel:#ffd23d;--groen:#4fd07f;--paars:#ab8bf5;--blauw:#45b4f2;--roze:#ff6bae;--c:var(--roze)}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html,body{height:100%}
+body{overscroll-behavior-y:contain}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.45 Lexend,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
 button,input,select{font:inherit;color:inherit}
 button{min-height:48px;cursor:pointer;touch-action:manipulation}
@@ -34,3 +36,17 @@ body.flood .big{background:#1c131f;color:var(--c)}
 .midden{flex:1;display:grid;place-content:center;text-align:center;gap:10px}
 .peek{flex:1;min-height:250px;border:0;border-radius:28px;background:var(--dim);padding:20px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;display:grid;place-content:center;gap:10px;text-align:center}
 .peek b{font-size:clamp(25px,7.5vw,36px);line-height:1.1;overflow-wrap:break-word}.peek.on{background:#fff;color:#1c131f}.peek.waar{background:#45b4f2}
+
+/* one task per screen: rules fold away, the next step stays in reach of the thumb */
+.app>header>a{display:inline-flex;align-items:center;min-height:44px;gap:6px}.app>header>a::before{content:"";width:9px;height:9px;border-left:2.5px solid;border-bottom:2.5px solid;transform:rotate(45deg);margin-left:3px}
+.uitleg{background:var(--dim);border-radius:16px;padding:0 16px}.uitleg summary{min-height:48px;display:flex;align-items:center;justify-content:space-between;font-weight:600;cursor:pointer;list-style:none}.uitleg summary::-webkit-details-marker{display:none}
+.uitleg summary::after{content:"";width:9px;height:9px;border-right:2.5px solid;border-bottom:2.5px solid;transform:rotate(45deg);margin:-4px 4px 0 0}.uitleg[open] summary::after{transform:rotate(225deg);margin-top:4px}
+.uitleg ol{margin:0;padding:0 0 16px 20px;display:grid;gap:8px}
+.onder{position:sticky;bottom:0;margin:auto -16px 0;padding:14px 16px calc(6px + env(safe-area-inset-bottom,0px));display:grid;gap:10px;background:linear-gradient(transparent,var(--bg) 14px)}
+body.flood .onder{background:none}
+input::placeholder,textarea::placeholder{color:#c9b8cf;opacity:1}textarea::placeholder{color:#75657b}
+button:not(:disabled):active,.stoelen button:active{transform:scale(.97)}
+main.nieuw>*{animation:op .16s ease-out}@keyframes op{from{opacity:0;transform:translateY(6px)}}
+main h1:focus{outline:none}
+.stoelen small{display:block;font-size:14px;font-weight:400}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}.duo .alt{border-radius:30px;background:var(--bg)}.onder .alt{background:var(--bg)}body.flood .onder .alt{background:none}

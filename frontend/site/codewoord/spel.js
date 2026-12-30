@@ -4,21 +4,19 @@ let S=load('codewoord',null),B,kies=null,scherm='';
 if(!(S&&goedeCode(S.code||'')&&Array.isArray(S.open)&&S.open.every(i=>Number.isInteger(i)&&i>=0&&i<25)&&[0,1].includes(S.t)))S=null;
 const H=kamer('codewoord',{gast(i,g){if(scherm==='key'||scherm==='mee')tel();const d=g.d;   // a tap on another phone counts only for the board it saw
  if(d&&S&&B&&d.code===S.code&&d.zet===S.open.length&&Number.isInteger(d.i)&&d.i>=0&&d.i<25&&!S.open.includes(d.i)&&winnaar()<0&&scherm!=='setup')draai(d.i)},net:()=>tel()});
-const tel=()=>{const e=$('#wie');if(e){const n=Object.values(H.gasten).filter(g=>g.on).length;e.textContent=H.up?n+(n===1?' gsm verbonden':' gsm’s verbonden'):'Geen server. De code werkt ook zo, maar loopt dan niet live mee.'}};
+const tel=()=>{const e=$('#wie');if(e){const n=Object.values(H.gasten).filter(g=>g.on).length;e.textContent=H.up?n+(n===1?' gsm verbonden':' gsm’s verbonden'):'Geen verbinding. De code werkt ook zo, maar loopt dan niet live mee.'}};
 const keep=()=>{store('codewoord',S);if(S)H.set({code:S.code,open:S.open,t:S.t,w:B?winnaar():-1})};
 const link=p=>new URL(p+'/#'+S.code+'-'+H.r,location.href).href;
 function setup(){
  scherm='setup';flood();
- screen_(`<h1>Codewoord</h1><p>Twee teams zoeken elk hun eigen woorden tussen 25 kaarten. Alleen de twee spionnenbazen weten welke dat zijn.</p>
- <p>Om de beurt geeft een baas één hint: één woord en een getal, zoals “dier, 3”. Het team mag dan zoveel woorden aanduiden, plus één extra.</p>
- <p>Eén kaart is de bom. Wie die aanduidt, verliest meteen.</p>
- ${S?'<button class="alt push" id="cont">Ga verder met het vorige spel</button>':''}<button class="big ${S?'':'push'}" id="go">Nieuw bord</button>`,{'#cont':()=>{B=bord(S.code);keep();play()},
+ screen_(`<h1>Codewoord</h1><p>Vind als eerste alle woorden van je team.</p>${uitleg('code',['Maak twee teams, elk met een spionnenbaas. Alleen de bazen zien welke woorden van welk team zijn.','Een baas geeft één hint: één woord en een getal, zoals “dier, 3”.','Het team mag dan zoveel woorden omdraaien, plus één extra. Bij een fout is het andere team aan zet.','Eén kaart is de bom. Wie die omdraait, verliest meteen.'])}
+ <div class="onder">${S?'<button class="alt" id="cont">Ga verder met het vorige spel</button>':''}<button class="big" id="go">Nieuw bord</button></div>`,{'#cont':()=>{B=bord(S.code);keep();play()},
  '#go':()=>{const code=letters(5);B=bord(code);S={code,open:[],t:B.eerst};keep();key()}});
 }
 function key(){
  scherm='key';H.open();
  screen_(`<h1>Alleen voor de bazen</h1><p>Beide spionnenbazen scannen deze code en zien de geheime sleutel. Houd dat scherm goed verborgen.</p><div class="qr" id="q"></div><p style="text-align:center">Code: <b>${S.code}</b></p><p id="wie" style="text-align:center" role="status"></p>
- <button class="alt push" id="mee">Bord op andere gsm’s</button><button class="big" id="go">Naar het bord</button>`,{'#go':play,'#mee':mee});qr($('#q'),link('sleutel'));tel();
+ <div class="onder"><button class="alt" id="mee">Bord op andere gsm’s</button><button class="big" id="go">Naar het bord</button></div>`,{'#go':play,'#mee':mee});qr($('#q'),link('sleutel'));tel();
 }
 function mee(){
  scherm='mee';

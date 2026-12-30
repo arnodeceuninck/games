@@ -1,25 +1,25 @@
 {
 const T=[KLEUR[0],KLEUR[1]];                      // two teams, they watch each other
-let secs=90,rounds=3,score,turn,log,card,door,end,tick;
+let secs=90,rounds=3,score,turn,log,card,door,end,tick,G=load('kort-spel',null);
+if(!(G&&Array.isArray(G.score)&&G.score.length===2&&G.score.every(Number.isInteger)&&Number.isInteger(G.turn)&&G.secs>0&&G.rounds>0))G=null;
 function setup(){
  clearInterval(tick);flood();
- screen_(`<h1>Kort van stof</h1><p>Laat je team het woord raden, maar gebruik alleen woorden van één lettergreep.</p>
- <ul><li>Woord geraden? Pak 1 punt, of ga door voor de lange versie en 3 punten.</li><li>Zeg je een woord met meer lettergrepen, of een deel van de kaart? Dan krijgt het andere team 1 punt.</li><li>Het andere team kijkt mee op de gsm en tikt op Fout.</li></ul>
+ screen_(`<h1>Kort van stof</h1><p>Leg uit met woorden van één lettergreep.</p>${uitleg('kort',['Maak twee teams. Eén speler legt uit, zijn team raadt.','Woord geraden? Pak 1 punt, of ga door voor de lange versie en 3 punten.','Zeg je een langer woord, of een deel van de kaart? Dan krijgt het andere team 1 punt.','Het andere team kijkt mee op de gsm en tikt op Fout.'])}
  ${step('secs','Seconden per beurt',secs)}${step('rounds','Beurten per team',rounds)}
- <button class="big push" id="go">Start</button>`,{
+ <div class="onder">${G?'<button class="alt" id="cont">Ga verder met het vorige spel</button>':''}<button class="big" id="go">Start</button></div>`,{
  '[data-step]':(e,b)=>{const d=+b.dataset.d;if(b.dataset.step==='secs')secs=Math.max(30,Math.min(180,secs+d*15));else rounds=Math.max(1,Math.min(10,rounds+d));$('#secs').textContent=secs;$('#rounds').textContent=rounds},
- '#go':()=>{score=[0,0];turn=0;board()}});
+ '#cont':()=>{({score,turn,secs,rounds}=G);board()},'#go':()=>{score=[0,0];turn=0;board()}});
 }
 const bars=()=>`<div class="score">${T.map((t,k)=>`<div style="--k:${t[1]}">Team ${t[0].toLowerCase()}<b>${score[k]}</b></div>`).join('')}</div>`;
 function board(){
- flood();
+ flood();store('kort-spel',G=turn<rounds*2?{score,turn,secs,rounds}:null);
  if(turn>=rounds*2){const [a,b]=score,w=a===b?-1:a>b?0:1;if(w>=0)flood(T[w][1]);buzz([100,60,200]);
   screen_(`<h1>${w<0?'Gelijkspel!':'Team '+T[w][0].toLowerCase()+' wint!'}</h1><p>${T[0][0]} ${a}, ${T[1][0].toLowerCase()} ${b}.</p><button class="big push" id="n">Nieuw spel</button>`,{'#n':setup});return}
  const t=T[turn%2];
  screen_(`<p>Beurt ${(turn>>1)+1} van ${rounds}</p><h1>Team ${t[0].toLowerCase()} is aan de beurt</h1><p>Geef de gsm aan wie uitlegt. Iemand van team ${T[1-turn%2][0].toLowerCase()} gaat erbij zitten om fouten te horen.</p>${bars()}
  <button class="big push" id="go" style="background:${t[1]}">Start de tijd</button><button class="link" id="stop">Stop dit spel</button>`,{'#go':play,'#stop':setup});
 }
-function play(){awake();log=[];end=Date.now()+secs*1000;flood(T[turn%2][1]);next();tick=setInterval(()=>{const l=Math.ceil((end-Date.now())/1000);if(l<=0){clearInterval(tick);if(door)log.push([card,1]);buzz([250,100,400]);check()}else if($('#t'))$('#t').textContent=l},100)}
+function play(){awake();log=[];end=Date.now()+secs*1000;flood(T[turn%2][1]);next();tick=setInterval(()=>{const l=Math.ceil((end-Date.now())/1000);if(l<=0){clearInterval(tick);if(door)log.push([card,1]);buzz([250,100,400]);check()}else if($('#t')){if(l<=5&&$('#t').textContent!==String(l))buzz(20);$('#t').textContent=l}},100)}
 const add=p=>{log.push([card,p]);buzz(p<0?[120,60,120]:25);next()};
 function next(){card=fresh('kort-kaarten',KAARTEN,x=>x[0]);door=false;show()}
 function show(){

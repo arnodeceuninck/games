@@ -5,7 +5,7 @@ Local multiplayer spelletjes voor op de gsm, op [games.arnodece.com](https://gam
 - `frontend/`: nginx met de spelletjes in `site/`, zonder buildstap. Geeft `/r/` door aan de backend.
 - `backend/`: verbindt gsm's in hetzelfde spel. Eén gsm beheert een kamer, de andere lezen mee en sturen kleine berichten. Alles staat in het geheugen; na een herstart zetten de gsm's de stand zelf terug.
 
-Starten of bijwerken: `docker compose up -d --build`. De poort staat in `.env` (`PORT=`). Status: `/health`. Testen: `cd backend && npm test`.
+Starten of bijwerken: `docker compose up -d --build` in `/root/games` op de Docker-node. Die heeft geen toegang tot deze repo als ze privé is; zet de code er dan op met `git archive main | ssh root@NODE "tar x -C /root/games"`. De poort staat in `.env` (`PORT=`). Status: `/health`. Testen: `cd backend && npm test`.
 
 ## De site
 
