@@ -6,7 +6,7 @@ const shuffle=l=>{l=[...l];for(let i=l.length-1;i>0;i--){const j=rnd(i+1);[l[i],
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('spel-'+k))??d}catch(e){return d}};
 const store=(k,v)=>{try{localStorage.setItem('spel-'+k,JSON.stringify(v))}catch(e){}};
 const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
-let _lock;const awake=async()=>{try{if(!_lock||_lock.released)_lock=await navigator.wakeLock.request('screen')}catch(e){}};
+let gespeeld=()=>{},_lock;const awake=async()=>{gespeeld();try{if(!_lock||_lock.released)_lock=await navigator.wakeLock.request('screen')}catch(e){}};
 const KLEUR=[['Roze','#ff6bae'],['Blauw','#45b4f2'],['Geel','#ffd23d'],['Groen','#4fd07f'],['Paars','#ab8bf5'],['Oranje','#ff9a4d']];
 const flood=c=>{document.body.classList.toggle('flood',!!c);if(c)document.body.style.setProperty('--c',c);else document.body.style.removeProperty('--c')};
 // draw a screen and wire its buttons: actions is {selector: handler}
@@ -37,3 +37,14 @@ const kijkKnop=(b,html,klasse,gezien)=>{
 };
 // works without internet after a first visit
 if('serviceWorker'in navigator&&isSecureContext)navigator.serviceWorker.register(new URL('sw.js',document.currentScript.src)).catch(()=>{});
+// Counts visits on my own server, without cookies. Only the page is sent, never a room code, name or answer.
+// Open games.arnodece.com/#ignore-me once to leave your own visits out.
+
+(()=>{
+ if(location.hostname!=='games.arnodece.com')return;
+ try{if(location.hash==='#ignore-me')localStorage.ignoreMe='yes';if(localStorage.ignoreMe)return}catch(e){}
+ const send=m=>fetch('https://status.arnodece.com/visit',{method:'POST',mode:'no-cors',credentials:'omit',keepalive:true,body:JSON.stringify({...m,driven:navigator.webdriver})}).catch(()=>{});
+ const tekens=['pointermove','touchstart','keydown','wheel'],leeft=e=>{if(!e.isTrusted)return;tekens.forEach(n=>removeEventListener(n,leeft));send({active:true})};
+ send({page:location.pathname,from:document.referrer});tekens.forEach(n=>addEventListener(n,leeft,{passive:true}));
+ let al=false;gespeeld=()=>{if(!al){al=true;send({link:'played '+location.pathname})}};
+})();

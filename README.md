@@ -23,3 +23,12 @@ Starten of bijwerken: `docker compose up -d --build` in `/root/games` op de Dock
 
 - `sync.js`: verbindt gsm's via de backend. Dat is altijd optioneel: elk spel werkt ook zonder. Waar gsm's hetzelfde moeten zien, volgt dat uit de code in de QR.
 - `sw.js`: bewaart de site op de gsm, zodat ze na een eerste bezoek ook zonder internet opent. Zet nieuwe bestanden in de lijst bovenaan.
+
+## Security and privacy
+
+- A room has a random code (24^8) and a separate host key. Only the host phone, which holds the key, can change the score. The server refuses everyone else.
+- The first phone that chooses a name keeps it. Another phone can't press or answer for that player, until the host releases the name or the phone is gone for 2 minutes.
+- Room codes last at most 24 hours. "Nieuwe code maken" shuts out everyone who had the old one.
+- Received text can't become markup, and the page only runs scripts from its own files (Content-Security-Policy). So put scripts in a file, never inline.
+- One address can only open a limited number of rooms and connections. Nothing is written to disk.
+- Visits are counted without cookies by `visits.py` of the monitoring project: the page and which game was started, never codes, names or answers. Open `/#ignore-me` once to leave your own visits out.

@@ -15,8 +15,8 @@ function setup(){
 }
 function key(){
  scherm='key';H.open();
- screen_(`<h1>Alleen voor de bazen</h1><p>Beide spionnenbazen scannen deze code en zien de geheime sleutel. Houd dat scherm goed verborgen.</p><div class="qr" id="q"></div><p style="text-align:center">Code: <b>${S.code}</b></p><p id="wie" style="text-align:center" role="status"></p>
- <div class="onder"><button class="alt" id="mee">Bord op andere gsm’s</button><button class="big" id="go">Naar het bord</button></div>`,{'#go':play,'#mee':mee});qr($('#q'),link('sleutel'));tel();
+ screen_(`<h1>Alleen voor de bazen</h1><p>Beide spionnenbazen scannen deze code en zien de geheime sleutel. Houd dat scherm goed verborgen.</p><div class="qr" id="q"></div><p style="text-align:center">Code: <b>${S.code}</b></p><p id="wie" style="text-align:center" role="status"></p>${nieuweCode}
+ <div class="onder"><button class="alt" id="mee">Bord op andere gsm’s</button><button class="big" id="go">Naar het bord</button></div>`,{'#go':play,'#mee':mee,...codeActie(H)});qr($('#q'),link('sleutel'));tel();
 }
 function mee(){
  scherm='mee';

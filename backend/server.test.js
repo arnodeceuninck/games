@@ -33,3 +33,17 @@ test('limits requests per address', () => run(async ({ post }) => {
   const c = await Promise.all([...Array(200)].map(() => post(`/r/${R}/state`, { k: K, s: 1 }).then(r => r.status)));
   assert.ok(c.includes(429)); assert.ok(c.includes(200));
 }));
+test('one address cannot use up all rooms, and a used room is never removed', () => run(async ({ u, listen }) => {
+  const mk = (n, ip) => fetch(`${u}/r/${'ROOMAA' + String.fromCharCode(65 + (n / 26 | 0), 65 + n % 26)}/state`, { method: 'POST', headers: { Origin: O, 'cf-connecting-ip': ip }, body: JSON.stringify({ k: K, s: n }) }).then(r => r.status);
+  await mk(0, '1.1.1.1'); const h = await listen(`/r/ROOMAAAA/host?k=${K}`); await h.next();
+  for (let n = 1; n < 40; n++) assert.equal(await mk(n, '1.1.1.1'), 200);
+  assert.equal((await (await fetch(u + '/health')).json()).rooms, 20);
+  assert.equal(await mk(0, '1.1.1.1'), 200);
+  const g = await listen(`/r/ROOMAAAA/guest?i=${I}`); assert.equal(g.status, 200); assert.equal((await g.next())[1].s, 0); assert.equal((await h.next())[1].i, I);
+}));
+test('a guest never learns the id of another guest or the host key', () => run(async ({ post, listen }) => {
+  await post(`/r/${R}/state`, { k: K, s: { a: 1 } });
+  const a = await listen(`/r/${R}/guest?i=${I}`); await a.next();
+  await post(`/r/${R}/msg`, { i: 'B'.repeat(12), d: { stoel: 1 } }); await post(`/r/${R}/state`, { k: K, s: { a: 2 } });
+  const m = JSON.stringify(await a.next()); assert.ok(!m.includes('BBBB') && !m.includes('KKKK')); assert.ok(m.includes('"a":2'));
+}));

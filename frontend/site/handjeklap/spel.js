@@ -4,7 +4,7 @@ const r=location.hash.slice(1).toUpperCase(),gast=/^[A-Z]{8}$/.test(r);let naam=
 const ik=()=>naam.trim()||'Speler';
 // everyone gets the same start time; the first to finish is decided on that shared clock
 if(gast)J=meedoen(r,{stand:s=>{if(!s)return;uit=s.uit||[];if(s.b&&s.b!==b){const oud=J.nu()-s.start>4000;b=s.b;if(!oud)return count(s.start)}if(scherm==='klaar')done();if(scherm==='setup')tel()},net:()=>tel()});
-else H=kamer('handjeklap',{gast(i,g){if(g.d&&g.d.b&&g.d.b===b&&typeof g.d.s==='number'&&!uit.some(x=>x.i===i)){uit.push({i,naam:String(g.d.naam).slice(0,20),s:g.d.s});rang()}tel()},net:()=>tel()});
+else H=kamer('handjeklap',{gast(i,g){if(g.d&&g.d.b&&g.d.b===b&&typeof g.d.s==='number'&&!uit.some(x=>x.i===i)){const v=(nu()-t0)/1000;uit.push({i,naam:String(g.d.naam).slice(0,20),s:Math.round(Math.max(g.d.s,v-3,1)*10)/10});rang()}tel()},net:()=>tel()});
 const nu=()=>(J||H).nu(),rang=()=>{uit.sort((x,y)=>x.s-y.s);H.set({b,start:t0,uit});if(scherm==='klaar')done()};
 const tel=()=>{const e=$('#wie');if(!e)return;if(gast){e.textContent=J.up?'Verbonden. Het spel start vanzelf.':'Geen verbinding. Tel samen af en tik tegelijk op Start.';$('#go').hidden=J.up;return}
  const l=H.lijst().map(g=>g.d.naam||'Speler');e.textContent=H.up?(l.length?'Doen mee: '+[ik(),...l].join(', '):'Nog niemand gescand.'):'Geen verbinding. Tel samen af en tik tegelijk op Start.'};
@@ -12,7 +12,7 @@ function setup(){
  scherm='setup';clearTimeout(tick);flood();if(H)H.open();
  screen_(`<h1>Handjeklap</h1><p>Speel als eerste je stapel weg. Elk een eigen gsm.</p>
  <div class="names" style="grid-template-columns:1fr"><input id="nm" maxlength="20" autocomplete="off" aria-label="Jouw naam" placeholder="Jouw naam" value="${esc(naam)}"></div>
- ${gast?'':'<p style="text-align:center">Laat iedereen scannen.</p><div class="qr" id="q"></div>'}<p id="wie" style="text-align:center" role="status"></p>${uitleg('hand',['Sta recht en maak plaats. Iedereen heeft 12 kaarten.','Roep luid wat er op je kaart staat en vind iemand met dezelfde kaart.','Doe het samen: sla in elkaars hand, tik met de vuisten of de heupen, of wissel van plaats. Tik dan allebei op Gelukt.','Niemand gevonden? Leg je kaart achteraan.'])}<div class="onder"><button class="big" id="go">Start</button></div>`,{'#go':()=>{b=gast?null:letters(4);uit=[];const s=nu()+(H&&H.up?3500:2100);if(H)H.set({b,start:s,uit});count(s)}});
+ ${gast?'':'<p style="text-align:center">Laat iedereen scannen.</p><div class="qr" id="q"></div>'+nieuweCode}<p id="wie" style="text-align:center" role="status"></p>${uitleg('hand',['Sta recht en maak plaats. Iedereen heeft 12 kaarten.','Roep luid wat er op je kaart staat en vind iemand met dezelfde kaart.','Doe het samen: sla in elkaars hand, tik met de vuisten of de heupen, of wissel van plaats. Tik dan allebei op Gelukt.','Niemand gevonden? Leg je kaart achteraan.'])}<div class="onder"><button class="big" id="go">Start</button></div>`,{...codeActie(H),'#go':()=>{b=gast?null:letters(4);uit=[];const s=nu()+(H&&H.up?3500:2100);if(H)H.set({b,start:s,uit});count(s)}});
  const f=$('#nm');f.addEventListener('input',()=>{naam=f.value;store('mijnnaam',naam)});f.addEventListener('change',()=>J&&J.send({naam:ik()}));
  if(H)qr($('#q'),new URL('#'+H.r,location.href).href);else J.send({naam:ik()});tel();
 }
@@ -27,7 +27,7 @@ function show(){
  '#klaar':()=>{D.shift();buzz(30);if(D.length)return show();gedaan=Math.round((nu()-t0)/100)/10;buzz([100,50,100,50,400]);scherm='klaar';if(J)J.send({naam:ik(),b,s:gedaan});else{uit.push({i:'host',naam:ik(),s:gedaan});rang()}done()},
  '#later':()=>{const x=D.shift();D.push(x);show()}});
 }
-const komma=s=>s.toFixed(1).replace('.',',');
+const komma=s=>(+s||0).toFixed(1).replace('.',',');
 function done(){
  scherm='klaar';flood('#ffffff');const live=(J||H).up&&uit.length>1||J&&J.up&&uit.length;
  screen_(`<div class="actie"><b>Klaar!</b><span>Roep het luid. Je tijd: ${komma(gedaan)} seconden.</span></div>${live?`<ul class="stand">${uit.map((x,i)=>`<li><span>${i+1}. ${esc(x.naam)}</span><b>${komma(x.s)}</b></li>`).join('')}</ul>`:''}<button class="big" id="n">${gast?'Klaar voor de volgende':'Nog een keer'}</button>`,{'#n':setup});

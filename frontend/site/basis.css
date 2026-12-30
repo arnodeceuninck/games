@@ -50,3 +50,4 @@ main.nieuw>*{animation:op .16s ease-out}@keyframes op{from{opacity:0;transform:t
 main h1:focus{outline:none}
 .stoelen small{display:block;font-size:14px;font-weight:400}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}.duo .alt{border-radius:30px;background:var(--bg)}.onder .alt{background:var(--bg)}body.flood .onder .alt{background:none}
+.stoelen :disabled{background:var(--dim);color:#d9c9de}#los button{min-height:52px;background:var(--dim);color:var(--ink)}#nc{align-self:center}

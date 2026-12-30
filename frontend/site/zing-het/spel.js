@@ -5,7 +5,7 @@ const keep=()=>{G=score.length?{score:[...score],goal}:null;store('zing-spel',G)
 if(![2,3,4,5,6].includes(n))n=4;if(!['beide','nl','en'].includes(taal))taal='beide';
 const ruw=k=>(names[k]||'').trim()||'Speler '+(k+1),nm=k=>esc(ruw(k)),kl=k=>KLEUR[k][1],lijst=()=>[...Array(n).keys()].map(ruw);
 // T changes with every new chance to press, so a late press for an older word never counts; the server decides who was first
-const H=kamer('zing',{gast(i,g){if(scherm==='koppel')wieDoetMee(H,lijst());const d=g.d;if(d&&scherm==='woord'&&d.T===T&&d.ds===ds&&Number.isInteger(d.stoel)&&d.stoel>=0&&d.stoel<n&&!uit.has(d.stoel))judge(d.stoel)},net(){if(scherm==='koppel')wieDoetMee(H,lijst())}});
+const H=kamer('zing',{gast(i,g){if(scherm==='koppel')wieDoetMee(H,lijst());const d=g.d;if(d&&scherm==='woord'&&d.T===T&&d.ds===ds&&Number.isInteger(d.stoel)&&d.stoel>=0&&d.stoel<n&&H.houdt(i,d.stoel)&&!uit.has(d.stoel))judge(d.stoel)},net(){if(scherm==='koppel')wieDoetMee(H,lijst())}});
 ds=letters(4);const pub=(f,x={})=>H.set({f,T,ds,n,names:lijst(),score,uit:[...uit],...x});
 function setup(){
  clearInterval(tick);scherm='';flood();uit=new Set();score=[];laatst=null;pub('lobby');

@@ -1,7 +1,7 @@
 // Network first, so a new version shows at once; the saved copy is only for when there is no connection.
 // Add new files here. Music previews are never saved.
-const C='spelletjes-2',F=['','manifest.webmanifest','icoon-192.png','icoon-512.png','basis.css','basis.js','sync.js','icoon.svg',
- 'discobal/','discobal/qrcode.js','discobal/songs.json','discobal/kaart/','tijdlijn/','tijdlijn/spel.js','kort-van-stof/','kort-van-stof/kaarten.js','kort-van-stof/spel.js',
+const C='spelletjes-3',F=['','manifest.webmanifest','icoon-192.png','icoon-512.png','basis.css','basis.js','sync.js','icoon.svg',
+ 'discobal/','discobal/spel.js','discobal/kaart/spel.js','discobal/qrcode.js','discobal/songs.json','discobal/kaart/','tijdlijn/','tijdlijn/spel.js','kort-van-stof/','kort-van-stof/kaarten.js','kort-van-stof/spel.js',
  'zing-het/','zing-het/woorden.js','zing-het/spel.js','zing-het/knop/','zing-het/knop/spel.js',
  'codewoord/','codewoord/woorden.js','codewoord/spel.js','codewoord/sleutel/','codewoord/sleutel/spel.js','codewoord/meekijken/','codewoord/meekijken/spel.js',
  'broodje-aap/','broodje-aap/vragen.js','broodje-aap/spel.js','broodje-aap/speler/','broodje-aap/speler/spel.js',

@@ -1,7 +1,7 @@
 {
 let n=load('aap-n',5),names=loadNames(),ronden=1,score,start=0,Z,i,weg,L,scherm='',kies=null,G=load('aap-spel',null);
 if(!(G&&Array.isArray(G.score)&&G.score.length>3&&G.score.length<11&&G.score.every(Number.isInteger)&&G.ronden>0&&Number.isInteger(G.start)))G=null;
-const keep=v=>store('aap-spel',G=v?{score:[...score],ronden,start}:null);
+const keep=v=>store('aap-spel',G=v?{score:[...score],ronden,start,gedaan:H.K.R-start}:null);
 if(!Number.isInteger(n)||n<4||n>10)n=5;
 const H=kamer('aap',{gast(){if(scherm==='koppel')wieDoetMee(H,lijst());if(scherm==='wacht')wacht()},net(){if(scherm==='koppel')wieDoetMee(H,lijst());if(scherm==='wacht'&&!H.up)verdeel()}});
 verseKamer(H,'aap-gezien',(r,k)=>aapVraag(r,k)[0],10,VRAGEN.length);
@@ -15,7 +15,7 @@ function setup(){
  ${step('n','Spelers',n)}${nameInputs(n,names)}${step('ronden','Keer rader per speler',ronden)}<div class="onder">${G?'<button class="alt" id="cont">Ga verder met het vorige spel</button>':''}<div class="duo"><button class="alt" id="kop">Gsm’s koppelen</button><button class="big" id="go">Start</button></div></div>`,{
  '[data-step]':(e,b)=>{readNames(names);const d=+b.dataset.d,s=b.dataset.step;if(s==='n'){n=Math.max(4,Math.min(10,n+d));store('aap-n',n)}else ronden=Math.max(1,Math.min(5,ronden+d));setup();$(`[data-step="${s}"][data-d="${d}"]`).focus()},
  '#kop':()=>{readNames(names);pub('lobby');scherm='koppel';koppel(H,url(),'Wie scant, ziet zijn geheime rol op zijn eigen gsm. Dat werkt ook zonder internetverbinding met de server, als iedereen dezelfde ronde kiest.',setup,lijst())},
- '#cont':()=>{readNames(names);n=G.score.length;ronden=G.ronden;start=G.start;score=[...G.score];nieuw()},'#go':()=>{readNames(names);score=Array(n).fill(0);start=H.K.R;nieuw()}});
+ '#cont':()=>{readNames(names);n=G.score.length;ronden=G.ronden;start=H.K.R-(G.gedaan||0);score=[...G.score];nieuw()},'#go':()=>{readNames(names);score=Array(n).fill(0);start=H.K.R;nieuw()}});
 }
 function nieuw(){
  scherm='';keep(true);kies=null;awake();flood();Z=aapRonde(H.r,n,H.K.R);gezien('aap-gezien',Z.q[0]);i=0;weg=[];pub('kijk',{score});
