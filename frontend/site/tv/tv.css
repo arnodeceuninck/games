@@ -45,6 +45,7 @@ body.mee .tv main,body.mee #balt{padding-right:calc(13rem/var(--z,1))}
 .duo2{display:grid;grid-template-columns:1fr 1fr;gap:2rem}.duo2 div{background:var(--k);color:#1c131f;border-radius:2rem;padding:1.6rem 2.6rem;font-weight:600;font-size:2.2rem;display:flex;justify-content:space-between;align-items:center}.duo2 b{font-size:5rem;font-weight:800;line-height:1}
 .vloed{color:#1c131f}.vloed .spelers li:not(.aan){background:#fff8;color:#1c131f}
 /* disco ball */
-#bal{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4rem;align-items:center}#c{width:100%;height:78vh}#balt{display:grid;gap:1.8rem;align-content:center;align-content:safe center}#balt{max-height:78vh}#balt h1{font-size:4.8rem}#balt .tik{font-size:17rem;line-height:.85;font-variant-numeric:tabular-nums}#balt .mini{background:#1c131f;padding:.4rem;border-radius:.6rem}
+#bal{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4rem;align-items:center}#c{width:100%;height:78vh}#balt{display:grid;gap:1.8rem;align-content:center;align-content:safe center}#balt{height:calc(78vh/var(--z,1))}#balt h1{font-size:4.8rem}#balt .tik{font-size:17rem;line-height:.85;font-variant-numeric:tabular-nums}#balt .mini{background:#1c131f;padding:.4rem;border-radius:.6rem}
 #balt .minis{grid-template-columns:repeat(auto-fill,minmax(9rem,1fr));gap:1.4rem;font-size:1.4rem;}#balt h2{display:none}
 @media(prefers-reduced-motion:reduce){.golf i{height:60%}}
+#balt .antw{grid-template-columns:repeat(auto-fill,minmax(13rem,1fr));gap:1rem;font-size:1.9rem}#balt .antw li{border-radius:1.2rem;padding:.9rem 1.4rem}

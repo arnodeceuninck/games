@@ -47,3 +47,7 @@ test('a guest never learns the id of another guest or the host key', () => run(a
   await post(`/r/${R}/msg`, { i: 'B'.repeat(12), d: { stoel: 1 } }); await post(`/r/${R}/state`, { k: K, s: { a: 2 } });
   const m = JSON.stringify(await a.next()); assert.ok(!m.includes('BBBB') && !m.includes('KKKK')); assert.ok(m.includes('"a":2'));
 }));
+test('every song has a preview id that the big screen accepts', async () => {
+  const songs = JSON.parse(await (await import('node:fs/promises')).readFile(new URL('../frontend/site/discobal/songs.json', import.meta.url)));
+  assert.deepEqual(songs.filter(s => !/^[0-9a-f]{40}$/.test(s[5])).map(s => s[2]), []);
+});

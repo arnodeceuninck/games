@@ -73,7 +73,7 @@ const SPEL={
 const c=$('#c'),g=c.getContext('2d');let W=0,H=0,ang=.6,lamp=null,bw=-1,balKey='';const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const verf=()=>{if(S&&S.spel==='discobal')tekenBal(g,W,H,{ang,win:bw,lamp,lab:arr(S.lab).length===5?S.lab.map(l=>arr(l).map(String)):[[],[],[],[],[]]})};
 new ResizeObserver(()=>{const b=c.getBoundingClientRect(),q=Math.min(devicePixelRatio||1,1.5);W=b.width;H=b.height;c.width=W*q;c.height=H*q;g.setTransform(q,0,0,q,0,0);verf()}).observe(c);
-const tekst=(h,p)=>{const e=$('#balt'),x=`<h1 class="${/^\d{1,2}$/.test(h)?'tik':''}">${esc(h)}</h1>${p?`<p>${esc(p)}</p>`:''}<div id="mk"></div>`;if(e.dataset.h!==x){e.dataset.h=x;e.innerHTML=x}minis($('#mk'),['spin','timer'].includes(S.f)?[]:S.m2);const k=x+JSON.stringify(S.m2)+S.f;if(k!==pasK){pasK=k;pas()}};let pasK='';
+const tekst=(h,p)=>{const e=$('#balt'),x=`<h1 class="${/^\d{1,2}$/.test(h)?'tik':''}">${esc(h)}</h1>${p?`<p>${esc(p)}</p>`:''}<div id="an"></div><div id="mk"></div>`;if(e.dataset.h!==x){e.dataset.h=x;e.innerHTML=x}const om=S.f==='done'||S.f==='answer';antwoorden($('#an'),om?S.kaarten:[]);minis($('#mk'),om||['spin','timer'].includes(S.f)?[]:S.m2);const k=x+JSON.stringify(om?S.kaarten:S.m2)+S.f;if(k!==pasK){pasK=k;pas()}};let pasK='';
 const plons=n=>{if(geluid&&!S.stil)klank(n)};
 function bingo(){
  $('main').hidden=true;$('#bal').hidden=false;const w=Number.isInteger(S.w)&&S.w>=0&&S.w<5?S.w:-1,cat=arr(S.cat).map(String),key=[S.f,S.b,w].join(),nieuw=key!==balKey;scene='bal';
@@ -119,7 +119,7 @@ const stil=()=>{bezig=false;if(bron){waar+=_ac.currentTime-sinds;bron.onended=nu
 const metSpeler=m=>{if(player._n!==m.n){player._n=m.n;player.src=m.src}player.loop=!!m.loop;
  player.play().catch(e=>{if(e.name==='AbortError')return;reden=e.name;if(e.name==='NotAllowedError'&&!(_ac&&_ac.state==='running')){geluid=false;knoppen()}meld({m:cur,s:'fout'})})};
 function muziek(){
- const m=S.m;if(!m||!/^https:\/\/p\.scdn\.co\/mp3-preview\/[0-9a-f]{40}$/.test(m.src)||!geluid){stil();return}
+ const m=S.m;if(!m||!/^https:\/\/p\.scdn\.co\/mp3-preview\/[0-9a-f]{40}(\.mp3)?$/.test(m.src)||!geluid){stil();return}
  if(!m.aan){stil();if(voor!==m.src){voor=m.src;haal(m.src).then(()=>meld({klaar:1}),()=>{voor=''})}return}   // fetch ahead: the next song is known before it starts
  if(m.n!==cur){stil();cur=m.n;waar=0}else if(bezig)return;
  bezig=true;const n=cur,nog=()=>cur===n&&bezig;meld({m:n,s:'laadt'});

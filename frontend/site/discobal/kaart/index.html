@@ -39,8 +39,9 @@ label{display:block;margin:14px 0 4px;font-weight:600}
 #grid [aria-pressed=true] span{opacity:0}
 #grid .line{background:#fff!important}
 #grid .line::before,#grid .line::after{background:#1c131f!important}
-body.in .side,body.in #live,body.in #net2,body.in label,body.in #msg:not(.win){display:none!important}
+body.in #antw,body.in .side,body.in #live,body.in #net2,body.in label,body.in #msg:not(.win){display:none!important}
 body.in{padding:10px 12px}body.in .top{position:absolute;right:12px;top:10px;font-size:15px}body.in #wie{margin:0 112px 8px 0}body.in #naam{height:44px}body.in #a{height:52px}body.in .write{margin-bottom:10px}body.in #a::placeholder{color:#6b5a70}body.in #grid{max-width:min(100%,calc(100vh - 134px));min-width:250px;margin:0 auto}body.in #msg.win{min-height:0;padding:0 0 8px}
+body.om #wie,body.om label,body.om .write,body.om #msg:not(.win){display:none}body.om #antw{margin-bottom:12px}body.in.om #wie,body.in.om .write{display:flex}
 #naam::placeholder{color:#c9b8cf;opacity:1}
 </style>
 <link rel="stylesheet" href="../mini.css">
@@ -54,6 +55,7 @@ body.in{padding:10px 12px}body.in .top{position:absolute;right:12px;top:10px;fon
 <div id="wie" hidden><input id="naam" maxlength="20" autocomplete="off" placeholder="Jouw naam" aria-label="Jouw naam"><span id="net2"></span></div>
 <label for="a">Jouw antwoord</label>
 <div class="write"><input id="a" type="text" maxlength="80" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"><button id="clear" type="button">Wis</button></div>
+<section id="antw" role="status" hidden></section>
 <p id="msg" role="status"></p>
 <div id="grid" role="group" aria-label="Bingokaart van vijf op vijf"></div>
 <section id="rest" hidden></section>

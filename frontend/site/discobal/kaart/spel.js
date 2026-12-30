@@ -50,7 +50,8 @@ const VOL={solo:'Groep of solo?',pre:'Voor 2000?',y4:'Jaar, 4 ernaast mag',dec:'
 let naam='';try{naam=String(JSON.parse(localStorage.getItem('spel-mijnnaam')||'""'))}catch(e){}
 function stuur(){if(J)J.send({naam:naam.trim().slice(0,20)||'Speler',a:s.a,b:s.b,bingo,c:s.card.join(''),x:s.x.reduce((m,i)=>m|1<<i,0)})}
 function volg(){
- clearInterval(klok);minis($('rest'),J.up&&J.s&&J.s.m,J.merk);$('net2').textContent=J.up?'Verbonden':'Niet verbonden';const h=J.s,L=$('live');
+ document.body.classList.toggle('om',J.up&&!!J.s&&(J.s.f==='done'||J.s.f==='answer'));   // the own answer is in the list then
+ clearInterval(klok);antwoorden($('antw'),J.up&&J.s&&(J.s.f==='done'||J.s.f==='answer')?J.s.m:[],J.merk);minis($('rest'),J.up&&J.s&&J.s.m,J.merk);$('net2').textContent=J.up?'Verbonden':'Niet verbonden';const h=J.s,L=$('live');
  if(!J.up||!h){L.hidden=true;$('a').readOnly=false;return}
  if(h.side!==s.side||okB(h.B)&&h.B.join()!==s.B.join()){s.side=h.side==='B'?'B':'A';if(okB(h.B))s.B=h.B;save();show()}
  if(h.b!==s.b){const eerst=s.b===undefined;s.b=h.b;if(!eerst)s.a=$('a').value='';save()}
